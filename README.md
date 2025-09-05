@@ -1,0 +1,10 @@
+Flask>=2.0.0
+Jinja2>=3.0
+Werkzeug>=2.0
+itsdangerous>=2.0
+click>=8.0
+MarkupSafe>=2.0
+gunicorn>=20.0
+python-dotenv>=0.20
+requests>=2.28
+flask-bootstrap>=3.3.7.1
