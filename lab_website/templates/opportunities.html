@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block title %}Join Our Lab - Opportunities{% endblock %}
+
+{% block content %}
+<style>
+/* Modern Opportunities Page Styles */
+:root {
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --success-gradient: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+    --info-gradient: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+}
+
+.opportunities-hero {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 80px 0 60px;
+    text-align: center;
+    border-radius: 0 0 50px 50px;
+}
+
+.hero-title {
+    font-size: 3rem;
+    font-weight: 800;
+    margin-bottom: 20px;
+}
+
+.hero-subtitle {
+    font-size: 1.3rem;
+    opacity: 0.9;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.opportunity-card {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    border-left: 5px solid #3b82f6;
+}
+
+.opportunity-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.opportunity-title {
+    color: #1e293b;
+    font-weight: 700;
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+}
+
+.opportunity-icon {
+    width: 50px;
+    height: 50px;
+    background: var(--info-gradient);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    margin-right: 15px;
+    font-size: 1.2rem;
+}
+
+.opportunity-description {
+    color: #64748b;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.requirements-list {
+    list-style: none;
+    padding: 0;
+}
+
+.requirements-list li {
+    padding: 8px 0;
+    color: #374151;
+    position: relative;
+    padding-left: 25px;
+}
+
+.requirements-list li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: #10b981;
+    font-weight: bold;
+}
+
+.contact-section {
+    background: var(--success-gradient);
+    color: white;
+    padding: 60px 0;
+    text-align: center;
+    margin-top: 60px;
+    border-radius: 50px 50px 0 0;
+}
+
+.contact-btn {
+    background: white;
+    color: #10b981;
+    padding: 15px 35px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: all 0.3s ease;
+    display: inline-block;
+    margin: 10px;
+}
+
+.contact-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(255, 255, 255, 0.3);
+    color: #10b981;
+}
+
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2.2rem;
+    }
+    
+    .opportunity-card {
+        padding: 20px;
+    }
+    
+    .opportunity-title {
+        font-size: 1.3rem;
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .opportunity-icon {
+        margin: 0 0 15px 0;
+    }
+}
+</style>
+
+<!-- Hero Section -->
+<div class="opportunities-hero">
+    <div class="container">
+        <h1 class="hero-title">Join Our Research Team</h1>
+        <p class="hero-subtitle">Discover exciting opportunities to advance your career in cutting-edge materials science research at NOMAD Lab</p>
+    </div>
+</div>
+
+<!-- Opportunities Section -->
+<section style="padding: 80px 0;">
+    <div class="container">
+        <div class="row">
+            
+            <!-- PhD Program -->
+            <div class="col-lg-6">
+                <div class="opportunity-card">
+                    <h3 class="opportunity-title">
+                        <div class="opportunity-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        PhD Program
+                    </h3>
+                    <p class="opportunity-description">
+                        Lead groundbreaking research in advanced materials and quantum devices with access to world-class facilities and expert mentorship.
+                    </p>
+                    <ul class="requirements-list">
+                        <li>Master's degree in Physics, Chemistry, Materials Science, or related field</li>
+                        <li>GATE/NET qualification or equivalent</li>
+                        <li>Strong academic record and research aptitude</li>
+                        <li>IISc entrance examination and interview</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Master's Program -->
+            <div class="col-lg-6">
+                <div class="opportunity-card">
+                    <h3 class="opportunity-title">
+                        <div class="opportunity-icon">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        Master's Program
+                    </h3>
+                    <p class="opportunity-description">
+                        Build a strong foundation in materials science with hands-on experience in advanced characterization techniques and thin film growth.
+                    </p>
+                    <ul class="requirements-list">
+                        <li>Bachelor's degree in Physics, Chemistry, Engineering</li>
+                        <li>GATE/JAM/JEST qualification</li>
+                        <li>IISc admission process</li>
+                        <li>Excellent academic performance</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Research Internships -->
+            <div class="col-lg-6">
+                <div class="opportunity-card">
+                    <h3 class="opportunity-title">
+                        <div class="opportunity-icon">
+                            <i class="fas fa-flask"></i>
+                        </div>
+                        Research Internships
+                    </h3>
+                    <p class="opportunity-description">
+                        Gain valuable research experience with state-of-the-art equipment including PLD, sputtering, and advanced characterization tools.
+                    </p>
+                    <ul class="requirements-list">
+                        <li>Undergraduate or Master's student</li>
+                        <li>Strong academic performance</li>
+                        <li>Research interest alignment</li>
+                        <li>Summer/Winter program availability</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Postdoctoral Positions -->
+            <div class="col-lg-6">
+                <div class="opportunity-card">
+                    <h3 class="opportunity-title">
+                        <div class="opportunity-icon">
+                            <i class="fas fa-microscope"></i>
+                        </div>
+                        Postdoctoral Fellows
+                    </h3>
+                    <p class="opportunity-description">
+                        Lead independent research projects, mentor students, and collaborate on cutting-edge materials science and device applications.
+                    </p>
+                    <ul class="requirements-list">
+                        <li>PhD in relevant discipline</li>
+                        <li>Strong publication record</li>
+                        <li>Independent research experience</li>
+                        <li>Fellowship applications encouraged</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Visiting Researchers -->
+            <div class="col-lg-6">
+                <div class="opportunity-card">
+                    <h3 class="opportunity-title">
+                        <div class="opportunity-icon">
+                            <i class="fas fa-globe-americas"></i>
+                        </div>
+                        Visiting Researchers
+                    </h3>
+                    <p class="opportunity-description">
+                        Collaborate with our team and access world-class research facilities through sabbatical or exchange programs.
+                    </p>
+                    <ul class="requirements-list">
+                        <li>Faculty or senior researcher position</li>
+                        <li>Collaborative research proposal</li>
+                        <li>Institutional partnerships</li>
+                        <li>Sabbatical/Exchange program approval</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Industry Collaborations -->
+            <div class="col-lg-6">
+                <div class="opportunity-card">
+                    <h3 class="opportunity-title">
+                        <div class="opportunity-icon">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        Industry Partnerships
+                    </h3>
+                    <p class="opportunity-description">
+                        Bridge academia and industry through collaborative R&D projects, technology transfer, and student placement programs.
+                    </p>
+                    <ul class="requirements-list">
+                        <li>Technology development focus</li>
+                        <li>Joint funding opportunities</li>
+                        <li>IP and commercialization potential</li>
+                        <li>Student placement programs</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+{% endblock %}

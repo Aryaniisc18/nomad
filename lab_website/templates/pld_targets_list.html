@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}PLD Targets - NOMAD Lab Inventory{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2><i class="fas fa-bullseye text-success"></i> PLD Target Inventory</h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ url_for('inventory_dashboard') }}">Inventory</a></li>
+                            <li class="breadcrumb-item active">PLD Targets</li>
+                        </ol>
+                    </nav>
+                </div>
+                {% if current_user.is_admin() %}
+                <a href="{{ url_for('add_pld_target') }}" class="btn btn-success">
+                    <i class="fas fa-plus"></i> Add PLD Target
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- Search -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-8">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                <input type="text" class="form-control" name="search" 
+                                       value="{{ search }}" placeholder="Search PLD targets by material or composition...">
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-success w-100">Search</button>
+                        </div>
+                        <div class="col-md-2">
+                            <a href="{{ url_for('list_pld_targets') }}" class="btn btn-outline-secondary w-100">Clear</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- PLD Targets Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list"></i> PLD Target List 
+                        <span class="badge bg-success ms-2">{{ pld_targets.total }} items</span>
+                    </h5>
+                </div>
+                
+                <div class="card-body p-0">
+                    {% if pld_targets.items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Material</th>
+                                    <th>Composition</th>
+                                    <th>Specifications</th>
+                                    <th>Condition</th>
+                                    <th>Usage</th>
+                                    <th>Location</th>
+                                    <th>Added</th>
+                                    {% if current_user.is_admin() %}
+                                    <th width="100">Actions</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for target in pld_targets.items %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ target.material }}</strong>
+                                        {% if target.supplier %}
+                                        <br><small class="text-muted">{{ target.supplier }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td><code>{{ target.composition }}</code></td>
+                                    <td>
+                                        <small>
+                                            <i class="fas fa-circle-o"></i> Ø {{ target.diameter }}<br>
+                                            <i class="fas fa-arrows-alt-v"></i> {{ target.thickness }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if target.condition == 'New' else ('warning' if target.condition == 'Used' else 'danger') }}">
+                                            {{ target.condition }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">
+                                            {{ target.usage_count }}/{{ target.max_usage_cycles }} cycles
+                                            {% if target.usage_count >= target.max_usage_cycles * 0.8 %}
+                                            <span class="badge bg-warning ms-1">Replace Soon</span>
+                                            {% endif %}
+                                        </small>
+                                    </td>
+                                    <td>{{ target.location }}</td>
+                                    <td>{{ target.added_at.strftime('%Y-%m-%d') }}</td>
+                                    {% if current_user.is_admin() %}
+                                    <td>
+                                        <form method="POST" action="{{ url_for('delete_inventory_item', item_type='pld_target', item_id=target.id) }}" 
+                                              style="display: inline;" onsubmit="return confirm('Delete this PLD target?')">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                    {% endif %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if pld_targets.pages > 1 %}
+                    <div class="card-footer">
+                        <nav>
+                            <ul class="pagination justify-content-center mb-0">
+                                {% if pld_targets.has_prev %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('list_pld_targets', page=pld_targets.prev_num, search=search) }}">Previous</a>
+                                </li>
+                                {% endif %}
+                                
+                                {% for page_num in pld_targets.iter_pages() %}
+                                    {% if page_num %}
+                                        {% if page_num != pld_targets.page %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('list_pld_targets', page=page_num, search=search) }}">{{ page_num }}</a>
+                                        </li>
+                                        {% else %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ page_num }}</span>
+                                        </li>
+                                        {% endif %}
+                                    {% else %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if pld_targets.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('list_pld_targets', page=pld_targets.next_num, search=search) }}">Next</a>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                    {% endif %}
+                    
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-bullseye fa-4x text-muted mb-3"></i>
+                        <h4>No PLD targets found</h4>
+                        {% if search %}
+                        <p class="text-muted">No PLD targets match your search: "{{ search }}"</p>
+                        <a href="{{ url_for('list_pld_targets') }}" class="btn btn-outline-success">View All PLD Targets</a>
+                        {% else %}
+                        <p class="text-muted">No PLD targets have been added yet.</p>
+                        {% if current_user.is_admin() %}
+                        <a href="{{ url_for('add_pld_target') }}" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Add First PLD Target
+                        </a>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

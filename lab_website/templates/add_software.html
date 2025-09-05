@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Software - NOMAD Lab Inventory{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="mb-4">
+                <h2><i class="fas fa-upload text-info"></i> Upload Software & Code</h2>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('inventory_dashboard') }}">Inventory</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('list_software') }}">Software Repository</a></li>
+                        <li class="breadcrumb-item active">Upload Software</li>
+                    </ol>
+                </nav>
+            </div>
+
+            <!-- Upload Form Card -->
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-code"></i> Software Information</h5>
+                </div>
+                
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        
+                        <!-- Basic Information -->
+                        <h6 class="text-muted border-bottom pb-2 mb-3">Basic Information</h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-8">
+                                <label for="name" class="form-label">Software Name *</label>
+                                <input type="text" class="form-control" id="name" name="name" required 
+                                       placeholder="e.g., XRD Analysis Tool, PLD Control Script">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="version" class="form-label">Version *</label>
+                                <input type="text" class="form-control" id="version" name="version" required 
+                                       placeholder="e.g., 1.0, v2.3.1">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description *</label>
+                            <textarea class="form-control" id="description" name="description" rows="4" required 
+                                      placeholder="Provide a detailed description of what this software does, its features, and how to use it..."></textarea>
+                        </div>
+
+                        <!-- File Upload -->
+                        <h6 class="text-muted border-bottom pb-2 mb-3">File Upload</h6>
+                        
+                        <div class="mb-3">
+                            <label for="file" class="form-label">Select File *</label>
+                            <input type="file" class="form-control" id="file" name="file" required 
+                                   accept=".py,.m,.vi,.zip,.exe,.jar,.txt,.pdf,.docx,.xlsx">
+                            <div class="form-text">
+                                <i class="fas fa-info-circle"></i> Supported formats: Python (.py), MATLAB (.m), LabVIEW (.vi), 
+                                Archives (.zip), Executables (.exe, .jar), Documentation (.txt, .pdf, .docx, .xlsx)
+                                <br>Maximum file size: 100MB
+                            </div>
+                        </div>
+
+                        <!-- Software Details -->
+                        <h6 class="text-muted border-bottom pb-2 mb-3">Software Details</h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="category" class="form-label">Category</label>
+                                <select class="form-select" id="category" name="category">
+                                    <option value="">Select category</option>
+                                    <option value="Data Analysis">Data Analysis</option>
+                                    <option value="Instrument Control">Instrument Control</option>
+                                    <option value="Simulation">Simulation</option>
+                                    <option value="Visualization">Visualization</option>
+                                    <option value="Utilities">Utilities</option>
+                                    <option value="Research Tools">Research Tools</option>
+                                    <option value="Documentation">Documentation</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="programming_language" class="form-label">Programming Language</label>
+                                <select class="form-select" id="programming_language" name="programming_language">
+                                    <option value="">Select language</option>
+                                    <option value="Python">Python</option>
+                                    <option value="MATLAB">MATLAB</option>
+                                    <option value="LabVIEW">LabVIEW</option>
+                                    <option value="C++">C++</option>
+                                    <option value="Java">Java</option>
+                                    <option value="JavaScript">JavaScript</option>
+                                    <option value="R">R</option>
+                                    <option value="Fortran">Fortran</option>
+                                    <option value="Shell Script">Shell Script</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Requirements and Dependencies -->
+                        <div class="mb-3">
+                            <label for="requirements" class="form-label">Requirements & Dependencies</label>
+                            <textarea class="form-control" id="requirements" name="requirements" rows="3" 
+                                      placeholder="List required software, libraries, packages, or system requirements. e.g., Python 3.8+, numpy, matplotlib, MATLAB 2020b or later..."></textarea>
+                        </div>
+
+                        <!-- Author and License -->
+                        <h6 class="text-muted border-bottom pb-2 mb-3">Author & License Information</h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="author" class="form-label">Author</label>
+                                <input type="text" class="form-control" id="author" name="author" 
+                                       value="{{ current_user.get_full_name() }}" 
+                                       placeholder="Author name">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="license_type" class="form-label">License Type</label>
+                                <select class="form-select" id="license_type" name="license_type">
+                                    <option value="">Select license</option>
+                                    <option value="MIT">MIT License</option>
+                                    <option value="GPL-3.0">GPL v3.0</option>
+                                    <option value="Apache-2.0">Apache 2.0</option>
+                                    <option value="BSD-3-Clause">BSD 3-Clause</option>
+                                    <option value="Creative Commons">Creative Commons</option>
+                                    <option value="Proprietary">Proprietary</option>
+                                    <option value="Public Domain">Public Domain</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('list_software') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-info">
+                                <i class="fas fa-upload"></i> Upload Software
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Card -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-question-circle"></i> Upload Guidelines</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Best Practices</h6>
+                            <ul class="small">
+                                <li>Use clear, descriptive software names</li>
+                                <li>Provide detailed descriptions and usage instructions</li>
+                                <li>Include version numbers for tracking updates</li>
+                                <li>List all dependencies and requirements</li>
+                                <li>Choose appropriate categories and languages</li>
+                                <li>Include proper license information</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>File Organization</h6>
+                            <ul class="small">
+                                <li>Package related files into ZIP archives</li>
+                                <li>Include README files for documentation</li>
+                                <li>Use consistent naming conventions</li>
+                                <li>Remove temporary or cache files</li>
+                                <li>Test software before uploading</li>
+                                <li>Consider including example data or usage samples</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-lightbulb"></i> <strong>Tip:</strong> Create a comprehensive description that helps other 
+                        lab members understand when and how to use your software. Include screenshots or examples if possible.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Chemicals - NOMAD Lab Inventory{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2><i class="fas fa-flask text-primary"></i> Chemical Inventory</h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ url_for('inventory_dashboard') }}">Inventory</a></li>
+                            <li class="breadcrumb-item active">Chemicals</li>
+                        </ol>
+                    </nav>
+                </div>
+                {% if current_user.is_admin() %}
+                <a href="{{ url_for('add_chemical') }}" class="btn btn-success">
+                    <i class="fas fa-plus"></i> Add Chemical
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- Search -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-8">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                <input type="text" class="form-control" name="search" 
+                                       value="{{ search }}" placeholder="Search chemicals by name or formula...">
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">Search</button>
+                        </div>
+                        <div class="col-md-2">
+                            <a href="{{ url_for('list_chemicals') }}" class="btn btn-outline-secondary w-100">Clear</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Chemicals Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list"></i> Chemical List 
+                        <span class="badge bg-primary ms-2">{{ chemicals.total }} items</span>
+                    </h5>
+                </div>
+                
+                <div class="card-body p-0">
+                    {% if chemicals.items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Formula</th>
+                                    <th>Purity</th>
+                                    <th>Quantity</th>
+                                    <th>Location</th>
+                                    <th>Added</th>
+                                    {% if current_user.is_admin() %}
+                                    <th width="100">Actions</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for chemical in chemicals.items %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ chemical.name }}</strong>
+                                        {% if chemical.is_hazardous %}
+                                        <span class="badge bg-danger ms-1">Hazardous</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><code>{{ chemical.formula }}</code></td>
+                                    <td>{{ chemical.purity }}</td>
+                                    <td>{{ chemical.quantity }} {{ chemical.unit }}</td>
+                                    <td>{{ chemical.location }}</td>
+                                    <td>{{ chemical.added_at.strftime('%Y-%m-%d') }}</td>
+                                    {% if current_user.is_admin() %}
+                                    <td>
+                                        <form method="POST" action="{{ url_for('delete_inventory_item', item_type='chemical', item_id=chemical.id) }}" 
+                                              style="display: inline;" onsubmit="return confirm('Delete this chemical?')">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                    {% endif %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if chemicals.pages > 1 %}
+                    <div class="card-footer">
+                        <nav>
+                            <ul class="pagination justify-content-center mb-0">
+                                {% if chemicals.has_prev %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('list_chemicals', page=chemicals.prev_num, search=search) }}">Previous</a>
+                                </li>
+                                {% endif %}
+                                
+                                {% for page_num in chemicals.iter_pages() %}
+                                    {% if page_num %}
+                                        {% if page_num != chemicals.page %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('list_chemicals', page=page_num, search=search) }}">{{ page_num }}</a>
+                                        </li>
+                                        {% else %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ page_num }}</span>
+                                        </li>
+                                        {% endif %}
+                                    {% else %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if chemicals.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('list_chemicals', page=chemicals.next_num, search=search) }}">Next</a>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                    {% endif %}
+                    
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-flask fa-4x text-muted mb-3"></i>
+                        <h4>No chemicals found</h4>
+                        {% if search %}
+                        <p class="text-muted">No chemicals match your search: "{{ search }}"</p>
+                        <a href="{{ url_for('list_chemicals') }}" class="btn btn-outline-primary">View All Chemicals</a>
+                        {% else %}
+                        <p class="text-muted">No chemicals have been added yet.</p>
+                        {% if current_user.is_admin() %}
+                        <a href="{{ url_for('add_chemical') }}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Add First Chemical
+                        </a>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

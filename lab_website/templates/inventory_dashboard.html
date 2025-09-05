@@ -1,0 +1,375 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory Dashboard - NOMAD Lab{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Header Section -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2><i class="fas fa-boxes text-primary"></i> NOMAD Lab Inventory</h2>
+                    <p class="text-muted mb-0">Comprehensive laboratory inventory management system</p>
+                </div>
+                {% if current_user.is_admin() %}
+                <div class="dropdown">
+                    <button class="btn btn-success dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-plus"></i> Add New Item
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{{ url_for('add_chemical') }}">
+                            <i class="fas fa-flask"></i> Add Chemical
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('add_pld_target') }}">
+                            <i class="fas fa-bullseye"></i> Add PLD Target
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('add_sputtering_target') }}">
+                            <i class="fas fa-crosshairs"></i> Add Sputtering Target
+                        </a></li>
+                        <!-- ✅ NEW: Add Molecular Crystal -->
+                       
+                        <li><a class="dropdown-item" href="{{ url_for('add_software') }}">
+                            <i class="fas fa-code"></i> Upload Software
+                        </a></li>
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-lg-2 col-md-6 mb-3">
+                    <div class="card bg-primary text-white h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h3 class="mb-0">{{ chemical_count }}</h3>
+                                    <p class="mb-0">Chemicals</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-flask fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <a href="{{ url_for('list_chemicals') }}" class="text-white text-decoration-none">
+                                View Details <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 col-md-6 mb-3">
+                    <div class="card bg-success text-white h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h3 class="mb-0">{{ pld_count }}</h3>
+                                    <p class="mb-0">PLD Targets</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-bullseye fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <a href="{{ url_for('list_pld_targets') }}" class="text-white text-decoration-none">
+                                View Details <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 col-md-6 mb-3">
+                    <div class="card bg-warning text-white h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h3 class="mb-0">{{ sputtering_count }}</h3>
+                                    <p class="mb-0">Sputtering</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-crosshairs fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <a href="{{ url_for('list_sputtering_targets') }}" class="text-white text-decoration-none">
+                                View Details <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+               
+                
+                <div class="col-lg-2 col-md-6 mb-3">
+                    <div class="card bg-info text-white h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h3 class="mb-0">{{ software_count }}</h3>
+                                    <p class="mb-0">Software</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-code fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <a href="{{ url_for('list_software') }}" class="text-white text-decoration-none">
+                                View Details <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Access Tabs -->
+            <div class="card">
+                <div class="card-header">
+                    <ul class="nav nav-tabs card-header-tabs" id="inventoryTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="chemicals-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#chemicals" type="button" role="tab">
+                                <i class="fas fa-flask"></i> Recent Chemicals
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="pld-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#pld" type="button" role="tab">
+                                <i class="fas fa-bullseye"></i> Recent PLD
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="sputtering-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#sputtering" type="button" role="tab">
+                                <i class="fas fa-crosshairs"></i> Recent Sputtering
+                            </button>
+                        </li>
+                      
+                        
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="software-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#software" type="button" role="tab">
+                                <i class="fas fa-code"></i> Recent Software
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="card-body">
+                    <div class="tab-content" id="inventoryTabsContent">
+                        <!-- Chemicals Tab -->
+                        <div class="tab-pane fade show active" id="chemicals" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5>Recent Chemicals</h5>
+                                <a href="{{ url_for('list_chemicals') }}" class="btn btn-outline-primary btn-sm">
+                                    View All <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                            
+                            {% if recent_chemicals %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Formula</th>
+                                            <th>Quantity</th>
+                                            <th>Location</th>
+                                            <th>Added</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for chemical in recent_chemicals %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ chemical.name }}</strong>
+                                                {% if chemical.is_hazardous %}
+                                                <span class="badge bg-danger ms-1">Hazardous</span>
+                                                {% endif %}
+                                            </td>
+                                            <td><code>{{ chemical.formula }}</code></td>
+                                            <td>{{ chemical.quantity }} {{ chemical.unit }}</td>
+                                            <td>{{ chemical.location }}</td>
+                                            <td>{{ chemical.added_at.strftime('%Y-%m-%d') }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-flask fa-3x text-muted mb-3"></i>
+                                <h5>No chemicals added yet</h5>
+                                {% if current_user.is_admin() %}
+                                <a href="{{ url_for('add_chemical') }}" class="btn btn-primary">
+                                    <i class="fas fa-plus"></i> Add First Chemical
+                                </a>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- PLD Targets Tab -->
+                        <div class="tab-pane fade" id="pld" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5>Recent PLD Targets</h5>
+                                <a href="{{ url_for('list_pld_targets') }}" class="btn btn-outline-success btn-sm">
+                                    View All <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                            
+                            {% if recent_pld %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Material</th>
+                                            <th>Composition</th>
+                                            <th>Diameter</th>
+                                            <th>Condition</th>
+                                            <th>Location</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for target in recent_pld %}
+                                        <tr>
+                                            <td><strong>{{ target.material }}</strong></td>
+                                            <td>{{ target.composition }}</td>
+                                            <td>{{ target.diameter }}</td>
+                                            <td>
+                                                <span class="badge bg-{{ 'success' if target.condition == 'New' else 'warning' }}">
+                                                    {{ target.condition }}
+                                                </span>
+                                            </td>
+                                            <td>{{ target.location }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-bullseye fa-3x text-muted mb-3"></i>
+                                <h5>No PLD targets added yet</h5>
+                                {% if current_user.is_admin() %}
+                                <a href="{{ url_for('add_pld_target') }}" class="btn btn-success">
+                                    <i class="fas fa-plus"></i> Add First PLD Target
+                                </a>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Sputtering Targets Tab -->
+                        <div class="tab-pane fade" id="sputtering" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5>Recent Sputtering Targets</h5>
+                                <a href="{{ url_for('list_sputtering_targets') }}" class="btn btn-outline-warning btn-sm">
+                                    View All <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                            
+                            {% if recent_sputtering %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Material</th>
+                                            <th>Composition</th>
+                                            <th>Diameter</th>
+                                            <th>Power Rating</th>
+                                            <th>Condition</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for target in recent_sputtering %}
+                                        <tr>
+                                            <td><strong>{{ target.material }}</strong></td>
+                                            <td>{{ target.composition }}</td>
+                                            <td>{{ target.diameter }}</td>
+                                            <td>{{ target.power_rating }}</td>
+                                            <td>
+                                                <span class="badge bg-{{ 'success' if target.condition == 'New' else 'warning' }}">
+                                                    {{ target.condition }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-crosshairs fa-3x text-muted mb-3"></i>
+                                <h5>No sputtering targets added yet</h5>
+                                {% if current_user.is_admin() %}
+                                <a href="{{ url_for('add_sputtering_target') }}" class="btn btn-warning">
+                                    <i class="fas fa-plus"></i> Add First Sputtering Target
+                                </a>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                      
+                            
+                        
+                        <!-- Software Tab -->
+                        <div class="tab-pane fade" id="software" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5>Recent Software & Code</h5>
+                                <a href="{{ url_for('list_software') }}" class="btn btn-outline-info btn-sm">
+                                    View All <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                            
+                            {% if recent_software %}
+                            <div class="row">
+                                {% for software in recent_software %}
+                                <div class="col-md-6 col-lg-4 mb-3">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <h6 class="card-title">{{ software.name }}</h6>
+                                                {% if software.category %}
+                                                <span class="badge bg-secondary">{{ software.category }}</span>
+                                                {% endif %}
+                                            </div>
+                                            <p class="card-text small text-muted">{{ software.description[:100] }}...</p>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <small class="text-muted">
+                                                    v{{ software.version }} | {{ software.download_count }} downloads
+                                                </small>
+                                                <a href="{{ url_for('download_software', software_id=software.id) }}" 
+                                                   class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-download"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-code fa-3x text-muted mb-3"></i>
+                                <h5>No software uploaded yet</h5>
+                                {% if current_user.is_admin() %}
+                                <a href="{{ url_for('add_software') }}" class="btn btn-info">
+                                    <i class="fas fa-plus"></i> Upload First Software
+                                </a>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,910 @@
+{% extends "base.html" %}
+
+{% block title %}Team - NOMAD Lab{% endblock %}
+
+{% block content %}
+<style>
+/* Modern Design Variables */
+:root {
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --faculty-gradient: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+    --postdoc-gradient: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    --phd-gradient: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+    --msc-gradient: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+    --staff-gradient: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
+    --alumni-gradient: linear-gradient(135deg, #6b7280 0%, #9ca3af 100%);
+}
+
+/* Hero Section */
+.team-hero {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 100px 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-radius: 0 0 50px 50px;
+}
+
+.team-hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 2px, transparent 2px);
+    background-size: 60px 60px;
+    animation: floatBackground 25s linear infinite;
+}
+
+@keyframes floatBackground {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(60px, 60px); }
+}
+
+.team-stats {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 25px;
+    padding: 30px 20px;
+    margin: 40px 10px 0;
+    transition: all 0.3s ease;
+}
+
+.team-stats:hover {
+    transform: translateY(-8px);
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* Search and Filter Section */
+.team-controls {
+    background: white;
+    border-radius: 30px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+    padding: 40px;
+    margin: -80px auto 80px;
+    position: relative;
+    z-index: 100;
+    max-width: 900px;
+}
+
+.search-input {
+    border-radius: 50px;
+    border: 2px solid #e5e7eb;
+    padding: 18px 60px 18px 25px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+.search-input:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    outline: none;
+}
+
+.role-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 25px;
+}
+
+.role-filter {
+    background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+    border: none;
+    border-radius: 25px;
+    padding: 14px 28px;
+    font-weight: 600;
+    color: #475569;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.role-filter::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
+    transition: left 0.5s;
+}
+
+.role-filter:hover::before {
+    left: 100%;
+}
+
+.role-filter:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+.role-filter.active {
+    background: var(--primary-gradient);
+    color: white;
+    transform: translateY(-6px);
+    box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+}
+
+/* Team Member Cards */
+.member-card {
+    background: white;
+    border-radius: 25px;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: pointer;
+    position: relative;
+    height: 100%;
+}
+
+.member-card:hover {
+    transform: translateY(-15px) rotateX(5deg);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+}
+
+.member-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+    transition: left 0.6s;
+    z-index: 1;
+}
+
+.member-card:hover::before {
+    left: 100%;
+}
+
+/* Card Header with Role Color */
+.card-header-colored {
+    height: 6px;
+    width: 100%;
+    position: relative;
+}
+
+.role-faculty { background: var(--faculty-gradient); }
+.role-postdoc { background: var(--postdoc-gradient); }
+.role-phd { background: var(--phd-gradient); }
+.role-msc { background: var(--msc-gradient); }
+.role-staff { background: var(--staff-gradient); }
+.role-alumni { background: var(--alumni-gradient); }
+
+/* Member Photo Section */
+.member-photo-section {
+    padding: 30px 30px 20px;
+    text-align: center;
+    position: relative;
+}
+
+.member-photo {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #f1f5f9;
+    transition: all 0.4s ease;
+    position: relative;
+    z-index: 2;
+}
+
+.member-card:hover .member-photo {
+    transform: scale(1.1);
+    border-color: #667eea;
+    box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+}
+
+.member-name {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 20px 0 5px;
+    line-height: 1.3;
+}
+
+.member-destination {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #667eea;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.member-affiliation {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+/* Member Info Section */
+.member-info {
+    padding: 0 30px 30px;
+}
+
+.member-bio {
+    color: #475569;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    height: 60px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+
+.scientific-work {
+    background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+    border-radius: 15px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.scientific-work h6 {
+    color: #374151;
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.scientific-work p {
+    color: #6b7280;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin: 0;
+    height: 45px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+/* Quote Section */
+.member-quote {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 20px;
+    margin: -30px -30px 30px;
+    font-style: italic;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    position: relative;
+    overflow: hidden;
+}
+
+.member-quote::before {
+    content: '"';
+    font-size: 4rem;
+    position: absolute;
+    top: -10px;
+    left: 10px;
+    opacity: 0.3;
+    font-family: serif;
+}
+
+.member-quote::after {
+    content: '"';
+    font-size: 4rem;
+    position: absolute;
+    bottom: -40px;
+    right: 10px;
+    opacity: 0.3;
+    font-family: serif;
+}
+
+/* Contact Section */
+.member-contact {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+}
+
+.contact-email {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    transition: all 0.3s ease;
+}
+
+.contact-email:hover {
+    color: #4f46e5;
+    transform: translateX(5px);
+}
+
+.contact-email i {
+    margin-right: 8px;
+    font-size: 1rem;
+}
+
+.social-links {
+    display: flex;
+    gap: 12px;
+}
+
+.social-link {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6b7280;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+}
+
+.social-link:hover {
+    background: var(--primary-gradient);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+}
+
+/* Admin Controls */
+.admin-controls {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.member-card:hover .admin-controls {
+    opacity: 1;
+}
+
+.admin-btn {
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 8px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+}
+
+.admin-btn:hover {
+    background: #667eea;
+    color: white;
+    transform: scale(1.1);
+}
+
+/* Animations */
+.fade-in-up {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeInUp 0.8s ease forwards;
+}
+
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.stagger-1 { animation-delay: 0.1s; }
+.stagger-2 { animation-delay: 0.2s; }
+.stagger-3 { animation-delay: 0.3s; }
+.stagger-4 { animation-delay: 0.4s; }
+
+/* No Results */
+.no-results {
+    text-align: center;
+    padding: 80px 20px;
+    color: #64748b;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .team-hero {
+        padding: 60px 0;
+        border-radius: 0 0 25px 25px;
+    }
+    
+    .team-controls {
+        margin: -50px 15px 50px;
+        padding: 30px 25px;
+    }
+    
+    .role-filter {
+        padding: 10px 20px;
+        font-size: 0.85rem;
+    }
+    
+    .member-photo {
+        width: 120px;
+        height: 120px;
+    }
+}
+</style>
+
+<!-- Team Hero Section -->
+<div class="team-hero">
+    <div class="container">
+        <h1 class="display-3 fw-bold mb-3">👥 Meet Our Team</h1>
+        <p class="lead fs-4">Brilliant minds advancing the frontiers of materials science</p>
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-12">
+                <div class="row">
+                    <div class="col-lg-2 col-md-4 col-6">
+                        <div class="team-stats">
+                            <h2 class="fw-bold mb-0">1</h2>
+                            <p class="mb-0 opacity-75">Faculty</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-4 col-6">
+                        <div class="team-stats">
+                            <h2 class="fw-bold mb-0">9</h2>
+                            <p class="mb-0 opacity-75">PhD Students</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-4 col-6">
+                        <div class="team-stats">
+                            <h2 class="fw-bold mb-0">3</h2>
+                            <p class="mb-0 opacity-75">MSc Students</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-4 col-6">
+                        <div class="team-stats">
+                            <h2 class="fw-bold mb-0">0</h2>
+                            <p class="mb-0 opacity-75">Post Doc</p>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-2 col-md-4 col-6">
+                        <div class="team-stats">
+                            <h2 class="fw-bold mb-0">1</h2>
+                            <p class="mb-0 opacity-75">Project Assistant</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-4 col-6">
+                        <div class="team-stats">
+                            <h2 class="fw-bold mb-0">2</h2>
+                            <p class="mb-0 opacity-75">Alumni</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Search and Filter Controls -->
+    <div class="team-controls">
+        <input type="text" id="teamSearch" class="form-control search-input w-100" 
+               placeholder="Search team members by name, research area, or expertise...">
+        
+        <div class="role-filters">
+            <button class="role-filter active" data-role="all">All Members</button>
+            <button class="role-filter" data-role="faculty">Faculty</button>
+            <button class="role-filter" data-role="postdoc">Postdocs</button>
+            <button class="role-filter" data-role="phd">PhD Students</button>
+            <button class="role-filter" data-role="msc">MSc Students</button>
+            <button class="role-filter" data-role="staff">Project Assitant</button>
+            <button class="role-filter" data-role="alumni">Alumni</button>
+        </div>
+    </div>
+
+    <!-- Team Members Grid -->
+    <div class="row g-4 mb-5" id="teamGrid">
+        <!-- Sample Team Members -->
+        {% set team_members = [
+            {
+                'id': 1,
+                'name': 'Dr. Sujit Das',
+                'destination': 'Principal Investigator',
+                'affiliation': 'Assistant Professor, Materials Research Centre',
+                'role': 'faculty',
+                'bio': 'Leading expert in multiferroic materials with over 15 years of research experience in advanced materials characterization.',
+                'scientific_work': 'Pioneering research on PTO/STO supperlattice thin films for discovery of Skyrmions.',
+                'email': 'sujitdas@iisc.ac.in',
+                'quote': 'The beauty of materials science lies in understanding how atomic-scale phenomena manifest as macroscopic properties that can change the world.',
+                'photo': 'sujitdas.jpg',
+                'social': {'scholar': '#', 'linkedin': '#', 'orcid': '#'}
+            },
+            {
+                'id': 2,
+                'name': 'Garima Kaura',
+                'destination': 'PhD (Auguest 2022)',
+                'affiliation': 'PhD, Materials Reserach centre',
+                'role': 'phd',
+                'bio': 'MSc from St. Stephen College (University of Delhi).',
+                'scientific_work': 'My current research focuses on developing advanced tunable capacitors and exploring polar skyrmions in lead-free ferroelectric materials',
+                'email': 'garimakaura@iisc.ac.in',
+                'quote': 'Science is not just about discovering the unknown, but about creating pathways that inspire the impossible',
+                'photo': 'garima.jpg',
+                'social': {'scholar': '#', 'researchgate': '#'}
+            },
+            {
+                'id': 3,
+                'name': 'Aryan Keshri',
+                'destination': 'Int-PhD (May 2022)',
+                'affiliation': 'Int PhD,Department of Chemical Science',
+                'role': 'phd',
+                'bio': 'Bsc from Mahatma Gandhi Kashi Vidyapeeth (Uttar pradesh).',
+                'scientific_work': 'We design anti-perovskites, oxy-nitride semiconductors, and neuromorphic platforms to unlock new quantum and electronic functionalities',
+                'email': 'aryankeshri@iisc.ac.in',
+                'quote': 'Science is not just about discovering new phenomena, but about understanding how they can benefit humanity.',
+                'photo': 'aryan.jpg',
+                'social': {'scholar': 'https://scholar.google.com/citations?user=BcIu3hIAAAAJ&hl=en&oi=ao', 'researchgate': 'https://www.researchgate.net/profile/Aryan-Keshri'}
+            },
+            {
+                'id': 4,
+                'name': 'Mohit Tanwani',
+                'destination': 'PhD  (Auguest 2023)',
+                'affiliation': 'PhD, Materials Research centre',
+                'role': 'phd',
+                'bio': 'MSc from Devi Ahilya Vishwavidyalaya',
+                'scientific_work': 'we explore ferroelectric topologies—skyrmions, vortices, and  various topological defects to reveal emergent physics and enable next-generation electronic ',
+                'email': 'Mohittanwani@iisc.ac.in',
+                'quote': 'Science is the art of turning curiosity into understanding, and understanding into possibility.',
+                'photo': 'mohit.jpg',
+                'social': {'scholar': 'https://scholar.google.com/citations?user=vlffmR8AAAAJ&hl=en&oi=ao'}
+            },
+            {
+                'id': 5,
+                'name': 'Sadanand Powar',
+                'destination': 'PHD (Auguest 2023)',
+                'affiliation': 'PhD, Materials Research centre',
+                'role': 'phd',
+                'bio': 'M.Sc: Physics from NIT Warangal and M.Tech from IIT Kharagpur',                
+                'scientific_work': 'we study neuromorphic devices based on correlated oxides, investigate quantum oscillations as a probe of electronic band topology, and explore emergent magnetism in engineered heterostructures to advance future information technologies.',
+                'email': 'sadanandp@iisc.ac.in',
+                'quote': 'From magnetism to memory, from quantum oscillations to neuromorphic intelligence, the frontier of materials defines the future of technology.',
+                'photo': 'sadanand.jpg',
+                'social': {'linkedin': '#'}
+            },
+            {
+                'id': 6,
+                'name': 'Chhavi Rastogi',
+                'destination': 'PHD (Auguest 2024)',
+                'affiliation': 'PhD, Materials Research centre',
+                'role': 'phd',
+                'bio': 'MSc from Lucknow University, Uttar Pradesh.',
+                'scientific_work': 'we investigate antiferroelectrics with reversible field-driven transitions, aiming to engineer high-energy-density capacitors and efficient energy storage devices for next-generation electronics.',
+                'email': 'chhavir@iisc.ac.in',
+                'quote': 'Energy is never lost, only transformed antiferroelectrics let us control that transformation with precision for advanced storage and release',
+                'photo': 'chhavi.jpg',
+                'social': {'linkedin': '#'}
+            },
+            {
+                'id': 7,
+                'name': 'Neeraj',
+                'destination': 'PHD (january 2025)',
+                'affiliation': 'PhD, Materials Research centre',
+                'role': 'phd',
+                'bio': 'MSc from Indian Institute of Engineering Science and Technology , Shibpur.',
+                'scientific_work': 'we investigate multiferroic topologies where ferroelectric and magnetic orders intertwine, creating skyrmions, vortices, and domain textures that enable cross-control of charge, spin, and lattice for novel device functionalities.',
+                'email': 'neeraj1@iisc.ac.in',
+                'quote': 'Discovery begins when we look deeper into nature’s patterns and learn to turn complexity into understanding',
+                'photo': 'neeraj.jpg',
+                'social': {'linkedin': '#'}
+            },
+            {
+                'id': 8,
+                'name': 'KM Srishti Barnwal',
+                'destination': 'Project assitant (Auguest 2024)',
+                'affiliation': 'Materials Research centre',
+                'role': 'staff',
+                'bio': 'M.Tech from NIT Kurukshetra.',
+                'scientific_work': 'we develop molecular ferroelectrics with flexible switching mechanisms and design biocompatible nanomaterials that combine electronic functionality with sustainable and biomedical applications.',
+                'email': 'srishtik1@iisc.ac.in',
+                'quote': 'Science orignates from curiosity seeking and unveiling its why',
+                'photo': 'srishti.jpg',
+                'social': {'linkedin': '#'}
+            },
+            {
+                'id': 9,
+                'name': 'Aman Sachan',
+                'destination': 'MSc Student (2nd Year)',
+                'affiliation': 'Department of chemical science',
+                'role': 'msc',
+                'bio': 'BSc from chemistry honurs from University of Delhi.',
+                'scientific_work': 'we study freestanding perovskite oxide thin films, isolating them from substrates to unlock strain-relaxed phases, flexible integration, and novel functionalities for next-generation electronic and quantum devices.',
+                'email': 'amans@iisc.ac.in',
+                'quote': '   Every material has a story to tell - we just need to learn how to listen to it.',
+                'photo': 'amans.jpg',
+                'social': {'linkedin': '#'}
+            },
+            {
+                'id': 10,
+                'name': 'Sunil kumar Prajapati',
+                'destination': 'MSc Student (2nd year)',
+                'affiliation': 'Department of chemical sciences',
+                'role': 'msc',
+                'bio': 'BSc (Hons) Chemistry, Kirorimal College, University of Delhi ',
+                'scientific_work': 'we study molecular ferroelectrics, lightweight and flexible materials with tunable polarization, offering pathways to sustainable electronics and bio-integrated devices',
+                'email': 'psunil@iisc.ac.in',
+                'quote': 'By engineering molecular order, we unlock ferroelectricity in soft matter and open routes to adaptable, sustainable technologies.',
+                'photo': 'sunil.jpg',
+                'social': {'linkedin': 'https://www.linkedin.com/in/sunil-kumar-prajapat-14ba0a282'}
+            },
+            {
+                'id': 11,
+                'name': 'Rashmi ',
+                'destination': 'MSc Student (2nd year)',
+                'affiliation': 'Department of chemical sciences',
+                'role': 'msc',
+                'bio': 'Bsc (Chem Hons) from Kirorimal College Univeristy of Delhi .',
+                'scientific_work': 'we investigate relaxor ferroelectrics, characterized by nanoscale polar regions and diffuse phase transitions, to achieve high dielectric response and superior energy storage performance.',
+                'email': 'rashmi2024@iisc.ac.in',
+                'quote': 'Complex disorder at the nanoscale can give rise to remarkable functional order',
+                'photo': 'rashmi.jpg',
+                'social': {'linkedin': '#'}
+            },
+            {
+                'id': 12,
+                'name': 'Subhasis Biwas',
+                'destination': 'PHD (Auguest 2025)',
+                'affiliation': 'PhD, Materials Research centre',
+                'role': 'phd',
+                'bio': 'Msc from BHU (Varanasi)',
+                'scientific_work': 'we explore ferroelectricity in high-entropy alloys, where multiple cationic species stabilize complex lattices and create new polar states with enhanced thermal stability and tunable functionalities.',
+                'email': 'raj.kumar@iitd.ac.in',
+                'quote': 'Entropy, when harnessed in materials, can become a powerful source of order and functionality.',
+                'photo': 'subhasis.jpg',
+                'social': {'linkedin': 'https://www.linkedin.com/in/subhasish-biswas-562b4a300'}
+            },
+            {
+                'id': 13,
+                'name': 'Bituraj Gogoi',
+                'destination': 'PHD (Auguest 2025)',
+                'affiliation': 'PhD, Materials Research centre',
+                'role': 'phd',
+                'bio': 'Msc from BHU (Varanasi)',
+                'scientific_work': 'we use advanced electron microscopy to probe interfaces and defects at the atomic scale, uncovering their role in governing electronic, magnetic, and structural properties of complex materials.',
+                'email': 'biturajgogoi@iisc.ac.in',
+                'quote': 'At the smallest scales, imperfections are not flaws but the keys to understanding and controlling material behavior.',
+                'photo': 'bituraj.jpg',
+                'social': {'linkedin': '#'}
+            },
+            {
+                'id': 14,
+                'name': 'Kavita ',
+                'destination': 'PHD (Auguest 2025)',
+                'affiliation': 'PhD, Materials Research centre',
+                'role': 'phd',
+                'bio': 'MSc from Punjab University',
+                'scientific_work': 'we study relaxor ferroelectrics, where chemical and structural disorder create polar nanoregions with dynamic fluctuations, leading to broad dielectric peaks, frequency dispersion, and exceptional electrocaloric and energy storage properties',
+                'email': 'raj.kumar@iitd.ac.in',
+                'quote': 'The whole of science is nothing more than a refinement of everyday thinking',
+                'photo': 'kavita.jpg',
+                'social': {'scholar': '#', 'linkedin': '#'}
+            }
+        ] %}
+
+        {% for member in team_members %}
+        <div class="col-lg-4 col-md-6 member-item fade-in-up stagger-{{ loop.index % 4 + 1 }}" 
+             data-role="{{ member.role }}" 
+             data-name="{{ member.name|lower }}"
+             data-research="{{ member.scientific_work|lower }}">
+            
+             <div class="member-card">
+                <!-- Admin Controls (visible to admin only) -->
+                <div class="admin-controls d-flex" style="display: none;">
+                    <button class="admin-btn" onclick="editMember('{{ member.id }}')" title="Edit Member">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                </div>
+
+                <!-- Role Color Header -->
+                <div class="card-header-colored role-{{ member.role }}"></div>
+
+                <!-- Member Photo and Basic Info -->
+                <div class="member-photo-section">
+                    <img src="{{ url_for('static', filename='images/team/' + member.photo) if member.photo else 'https://via.placeholder.com/300x300/667eea/ffffff?text=' + member.name.split()[0] }}" 
+                        alt="{{ member.name|e }}" 
+                        class="member-photo"
+                        onerror="this.src='https://via.placeholder.com/300x300/667eea/ffffff?text={{ member.name.split()[0]|e }}'">
+
+                    <h3 class="member-name">{{ member.name|e }}</h3>
+                    <p class="member-destination">{{ member.destination|e }}</p>
+                    <p class="member-affiliation">{{ member.affiliation|e }}</p>
+                </div>
+
+                <!-- Scientific Quote -->
+                <div class="member-quote">
+                    {{ member.quote }}
+                </div>
+
+                <!-- Member Information -->
+                <div class="member-info">
+                    <!-- About Section -->
+                    <p class="member-bio">{{ member.bio }}</p>
+
+                    <!-- Scientific Work -->
+                    <div class="scientific-work">
+                        <h6><i class="fas fa-flask me-1"></i>Research Focus</h6>
+                        <p>{{ member.scientific_work }}</p>
+                    </div>
+
+                    <!-- Contact and Social -->
+                    <div class="member-contact">
+                        <a href="mailto:{{ member.email }}" class="contact-email">
+                            <i class="fas fa-envelope"></i>
+                            Email
+                        </a>
+                        
+                        <div class="social-links">
+                            {% if member.social.scholar %}
+                            <a href="{{ member.social.scholar }}" class="social-link" title="Google Scholar" target="_blank">
+                                <i class="fas fa-graduation-cap"></i>
+                            </a>
+                            {% endif %}
+                            {% if member.social.linkedin %}
+                            <a href="{{ member.social.linkedin }}" class="social-link" title="LinkedIn" target="_blank">
+                                <i class="fab fa-linkedin"></i>
+                            </a>
+                            {% endif %}
+                            {% if member.social.orcid %}
+                            <a href="{{ member.social.orcid }}" class="social-link" title="ORCID" target="_blank">
+                                <i class="fab fa-orcid"></i>
+                            </a>
+                            {% endif %}
+                            {% if member.social.researchgate %}
+                            <a href="{{ member.social.researchgate }}" class="social-link" title="ResearchGate" target="_blank">
+                                <i class="fab fa-researchgate"></i>
+                            </a>
+                            {% endif %}
+                            {% if member.social.github %}
+                            <a href="{{ member.social.github }}" class="social-link" title="GitHub" target="_blank">
+                                <i class="fab fa-github"></i>
+                            </a>
+                            {% endif %}
+                            {% if member.social.twitter %}
+                            <a href="{{ member.social.twitter }}" class="social-link" title="Twitter" target="_blank">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- No Results Message -->
+    <div id="noResults" class="no-results" style="display: none;">
+        <i class="fas fa-users fa-5x mb-4 opacity-50"></i>
+        <h3>No team members found</h3>
+        <p>Try adjusting your search terms or filters</p>
+    </div>
+</div>
+
+<!-- JavaScript (Fixed all syntax issues) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Pass Jinja variables to JavaScript -->
+<script>
+    // Clean separation of Jinja2 and JavaScript
+    const isAdmin = "{{ 'true' if current_user.is_authenticated and current_user.is_admin() else 'false' }}" === "true";
+</script>
+
+<script>
+// Enhanced Team Page JavaScript (Error-free)
+document.addEventListener('DOMContentLoaded', function() {
+    initializeTeamSearch();
+    initializeRoleFilters();
+    initializeScrollAnimations();
+    initializeAdminControls();
+});
+
+// Search functionality
+function initializeTeamSearch() {
+    const searchInput = document.getElementById('teamSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', filterTeamMembers);
+    }
+}
+
+// Role filter functionality
+function initializeRoleFilters() {
+    const roleFilters = document.querySelectorAll('.role-filter');
+    roleFilters.forEach(filter => {
+        filter.addEventListener('click', function() {
+            roleFilters.forEach(f => f.classList.remove('active'));
+            this.classList.add('active');
+            filterTeamMembers();
+        });
+    });
+}
+
+// Combined filtering function
+function filterTeamMembers() {
+    const searchTerm = document.getElementById('teamSearch').value.toLowerCase();
+    const activeRole = document.querySelector('.role-filter.active').dataset.role;
+    const members = document.querySelectorAll('.member-item');
+    let visibleCount = 0;
+
+    members.forEach(member => {
+        const name = member.dataset.name;
+        const role = member.dataset.role;
+        const research = member.dataset.research;
+        
+        const matchesSearch = name.includes(searchTerm) || research.includes(searchTerm);
+        const matchesRole = activeRole === 'all' || role === activeRole;
+        
+        if (matchesSearch && matchesRole) {
+            member.style.display = '';
+            visibleCount++;
+        } else {
+            member.style.display = 'none';
+        }
+    });
+
+    const noResults = document.getElementById('noResults');
+    if (noResults) {
+        noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+}
+
+// Admin controls initialization
+function initializeAdminControls() {
+    if (isAdmin) {
+        const adminControls = document.querySelectorAll('.admin-controls');
+        adminControls.forEach(control => {
+            control.style.display = 'flex';
+        });
+    }
+}
+
+// Admin function (separated from template logic)
+//function editMember(memberId) {
+//    if (isAdmin) {
+ //       window.location.href = `/admin/team/edit/${memberId}`;
+   // }
+//}
+
+// Scroll animations
+function initializeScrollAnimations() {
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.animationPlayState = 'running';
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.fade-in-up').forEach(item => {
+        item.style.animationPlayState = 'paused';
+        observer.observe(item);
+    });
+}
+</script>
+{% endblock %}

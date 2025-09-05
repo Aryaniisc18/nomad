@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Instruments - NOMAD Lab{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Laboratory Instruments</h1>
+    
+    <!-- Search Bar -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <input type="text" id="searchInput" class="form-control" placeholder="Search instruments...">
+        </div>
+    </div>
+
+    <!-- Instruments Grid -->
+    <div class="row" id="instrumentsContainer">
+        {% if instruments %}
+            {% for instrument in instruments %}
+            <div class="col-lg-4 col-md-6 mb-4 instrument-item" data-name="{{ instrument.name|lower }}">
+                <div class="card h-100 shadow-sm">
+                    <!-- Image Placeholder -->
+                    <div class="card-img-top bg-primary text-white d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="fas fa-microscope fa-3x"></i>
+                    </div>
+                    
+                    <!-- Card Body -->
+                    <div class="card-body">
+                        <h5 class="card-title">{{ instrument.name }}</h5>
+                        <p class="text-muted">{{ instrument.category }}</p>
+                        <p class="card-text">{{ instrument.description }}</p>
+                    </div>
+                    
+                    <!-- Card Footer -->
+                    <div class="card-footer">
+                        <span class="badge bg-success">{{ instrument.status }}</span>
+                        
+                        {% if current_user.is_authenticated %}
+                            <button class="btn btn-sm btn-info float-end">Details</button>
+                        {% else %}
+                            <button class="btn btn-sm btn-secondary float-end">Login for Details</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="col-12 text-center py-5">
+            <h4>No instruments available</h4>
+            <p class="text-muted">Instrument data will be added soon.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+// Simple search functionality
+document.getElementById('searchInput').addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    const instruments = document.querySelectorAll('.instrument-item');
+    
+    instruments.forEach(function(instrument) {
+        const name = instrument.dataset.name;
+        if (name.includes(searchTerm)) {
+            instrument.style.display = '';
+        } else {
+            instrument.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}

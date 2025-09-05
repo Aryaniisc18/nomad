@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Add Sputtering Target - NOMAD Lab Inventory{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="mb-4">
+                <h2><i class="fas fa-crosshairs text-warning"></i> Add New Sputtering Target</h2>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ url_for('inventory_dashboard') }}">Inventory</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('list_sputtering_targets') }}">Sputtering Targets</a></li>
+                        <li class="breadcrumb-item active">Add Sputtering Target</li>
+                    </ol>
+                </nav>
+            </div>
+
+            <!-- Form Card -->
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-plus"></i> Sputtering Target Information</h5>
+                </div>
+                
+                <div class="card-body">
+                    <form method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        
+                        <!-- Material Information -->
+                        <h6 class="text-muted border-bottom pb-2 mb-3">Material Information</h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="material" class="form-label">Target Material *</label>
+                                <input type="text" class="form-control" id="material" name="material" required 
+                                       placeholder="e.g., Ti, Al, Cu, ITO">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="composition" class="form-label">Composition *</label>
+                                <input type="text" class="form-control" id="composition" name="composition" required 
+                                       placeholder="e.g., In2O3:SnO2 (90:10)">
+                            </div>
+                        </div>
+
+                        <!-- Physical Specifications -->
+                        <h6 class="text-muted border-bottom pb-2 mb-3">Physical Specifications</h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="diameter" class="form-label">Diameter *</label>
+                                <select class="form-select" id="diameter" name="diameter" required>
+                                    <option value="">Select diameter</option>
+                                    <option value="2 inch">2 inch (50.8 mm)</option>
+                                    <option value="3 inch">3 inch (76.2 mm)</option>
+                                    <option value="4 inch">4 inch (101.6 mm)</option>
+                                    <option value="6 inch">6 inch (152.4 mm)</option>
+                                    <option value="8 inch">8 inch (203.2 mm)</option>
+                                    <option value="Custom">Custom Size</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="power_rating" class="form-label">Power Rating *</label>
+                                <input type="text" class="form-control" id="power_rating" name="power_rating" required 
+                                       placeholder="e.g., 500W, 1kW RF, 2kW DC">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="condition" class="form-label">Condition *</label>
+                                <select class="form-select" id="condition" name="condition" required>
+                                    <option value="">Select condition</option>
+                                    <option value="New">New</option>
+                                    <option value="Used">Used</option>
+                                    <option value="Damaged">Damaged</option>
+                                    <option value="Needs Cleaning">Needs Cleaning</option>
+                                    <option value="Eroded">Eroded</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Location and Tracking -->
+                        <h6 class="text-muted border-bottom pb-2 mb-3">Location & Usage Tracking</h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="location" class="form-label">Storage Location *</label>
+                                <input type="text" class="form-control" id="location" name="location" required 
+                                       placeholder="e.g., Sputtering Chamber 2, Target Holder B">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="max_usage_hours" class="form-label">Max Usage Hours</label>
+                                <input type="number" step="0.1" class="form-control" id="max_usage_hours" name="max_usage_hours" 
+                                       value="1000.0" placeholder="1000.0">
+                                <div class="form-text">Recommended replacement hours</div>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="cost" class="form-label">Cost ($)</label>
+                                <input type="number" step="0.01" class="form-control" id="cost" name="cost" 
+                                       placeholder="e.g., 250.00">
+                            </div>
+                        </div>
+
+                        <!-- Purchase Information -->
+                        <h6 class="text-muted border-bottom pb-2 mb-3">Purchase Information</h6>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-8">
+                                <label for="supplier" class="form-label">Supplier</label>
+                                <input type="text" class="form-control" id="supplier" name="supplier" 
+                                       placeholder="e.g., Kurt J. Lesker, AJA International">
+                            </div>
+                        </div>
+
+                        <!-- Additional Notes -->
+                        <div class="mb-3">
+                            <label for="notes" class="form-label">Notes</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="3" 
+                                      placeholder="Enter any additional notes about this sputtering target, such as optimal power settings, deposition rates, or substrate compatibility..."></textarea>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('list_sputtering_targets') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save"></i> Add Sputtering Target
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Card -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-question-circle"></i> Sputtering Target Guidelines</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Required Information</h6>
+                            <ul class="small">
+                                <li>Target Material - Element or compound</li>
+                                <li>Composition - Exact ratios or purity</li>
+                                <li>Diameter - Standard or custom sizes</li>
+                                <li>Power Rating - DC, RF, or pulsed power</li>
+                                <li>Condition - Current physical state</li>
+                                <li>Storage Location - Exact location</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Best Practices</h6>
+                            <ul class="small">
+                                <li>Track usage hours for replacement</li>
+                                <li>Record optimal power settings</li>
+                                <li>Note deposition rate information</li>
+                                <li>Monitor target erosion patterns</li>
+                                <li>Keep supplier contact information</li>
+                                <li>Document compatible substrates</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

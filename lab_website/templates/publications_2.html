@@ -1,0 +1,1434 @@
+{% extends "base.html" %}
+
+ 
+
+{% block title %}Publications - NOMAD Lab{% endblock %}
+
+ 
+
+{% block content %}
+
+<style>
+
+/* Simple, Clean Design */
+
+:root {
+
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+    --patent-color: #059669;
+
+    --published-color: #3b82f6;
+
+    --preprint-color: #f59e0b;
+
+}
+
+ 
+
+/* Hero Section */
+
+.publications-hero {
+
+    background: var(--primary-gradient);
+
+    color: white;
+
+    padding: 80px 0;
+
+    text-align: center;
+
+    border-radius: 0 0 30px 30px;
+
+}
+
+ 
+
+/* Controls Section */
+
+.publications-controls {
+
+    background: white;
+
+    border-radius: 20px;
+
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+
+    padding: 30px;
+
+    margin: -40px auto 40px;
+
+    position: relative;
+
+    z-index: 10;
+
+    max-width: 800px;
+
+}
+
+ 
+
+.search-input {
+
+    border-radius: 50px;
+
+    border: 2px solid #e5e7eb;
+
+    padding: 15px 25px;
+
+    font-size: 16px;
+
+    transition: all 0.3s ease;
+
+    width: 100%;
+
+}
+
+ 
+
+.search-input:focus {
+
+    border-color: #667eea;
+
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+
+    outline: none;
+
+}
+
+ 
+
+.type-filters {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    justify-content: center;
+
+    margin-top: 20px;
+
+}
+
+ 
+
+.type-filter {
+
+    background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+
+    border: none;
+
+    border-radius: 25px;
+
+    padding: 12px 24px;
+
+    font-weight: 600;
+
+    color: #475569;
+
+    transition: all 0.3s ease;
+
+    cursor: pointer;
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+
+}
+
+ 
+
+.type-filter:hover {
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+
+}
+
+ 
+
+.type-filter.active {
+
+    background: var(--primary-gradient);
+
+    color: white;
+
+    transform: translateY(-3px);
+
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+
+}
+
+ 
+
+/* Publications List */
+
+.publications-list {
+
+    background: white;
+
+    border-radius: 15px;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+
+    overflow: hidden;
+
+}
+
+ 
+
+.publication-item {
+
+    padding: 25px 30px;
+
+    border-bottom: 1px solid #f1f5f9;
+
+    transition: all 0.3s ease;
+
+    cursor: pointer;
+
+}
+
+ 
+
+.publication-item:last-child {
+
+    border-bottom: none;
+
+}
+
+ 
+
+.publication-item:hover {
+
+    background: #f8faff;
+
+    transform: translateX(5px);
+
+    box-shadow: inset 5px 0 0 #667eea;
+
+}
+
+ 
+
+.publication-title {
+
+    font-size: 1.2rem;
+
+    font-weight: 700;
+
+    color: #1e293b;
+
+    margin-bottom: 8px;
+
+    line-height: 1.4;
+
+}
+
+ 
+
+.publication-authors {
+
+    color: #64748b;
+
+    font-size: 0.95rem;
+
+    margin-bottom: 12px;
+
+    font-style: italic;
+
+}
+
+ 
+
+.publication-meta {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 15px;
+
+}
+
+ 
+
+.publication-type {
+
+    padding: 6px 16px;
+
+    border-radius: 20px;
+
+    font-size: 0.85rem;
+
+    font-weight: 600;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.5px;
+
+}
+
+ 
+
+.type-patent {
+
+    background: linear-gradient(135deg, var(--patent-color), #10b981);
+
+    color: white;
+
+}
+
+ 
+
+.type-published {
+
+    background: linear-gradient(135deg, var(--published-color), #60a5fa);
+
+    color: white;
+
+}
+
+ 
+
+.type-preprint {
+
+    background: linear-gradient(135deg, var(--preprint-color), #fbbf24);
+
+    color: white;
+
+}
+
+ 
+
+.publication-link {
+
+    color: #667eea;
+
+    text-decoration: none;
+
+    font-weight: 600;
+
+    font-size: 0.9rem;
+
+    padding: 8px 16px;
+
+    border-radius: 20px;
+
+    background: rgba(102, 126, 234, 0.1);
+
+    transition: all 0.3s ease;
+
+}
+
+ 
+
+.publication-link:hover {
+
+    background: var(--primary-gradient);
+
+    color: white;
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+
+}
+
+ 
+
+/* Stats Section */
+
+.stats-section {
+
+    display: flex;
+
+    justify-content: center;
+
+    gap: 30px;
+
+    margin-bottom: 40px;
+
+}
+
+ 
+
+.stat-item {
+
+    text-align: center;
+
+    background: rgba(255, 255, 255, 0.2);
+
+    backdrop-filter: blur(10px);
+
+    border-radius: 15px;
+
+    padding: 20px;
+
+    color: white;
+
+}
+
+ 
+
+.stat-number {
+
+    font-size: 2rem;
+
+    font-weight: 700;
+
+    margin-bottom: 5px;
+
+}
+
+ 
+
+.stat-label {
+
+    font-size: 0.9rem;
+
+    opacity: 0.9;
+
+}
+
+ 
+
+/* No Results */
+
+.no-results {
+
+    text-align: center;
+
+    padding: 60px 20px;
+
+    color: #64748b;
+
+}
+
+ 
+
+/* Responsive Design */
+
+@media (max-width: 768px) {
+
+    .publications-hero {
+
+        padding: 60px 0;
+
+        border-radius: 0 0 20px 20px;
+
+    }
+
+   
+
+    .publications-controls {
+
+        margin: -30px 15px 30px;
+
+        padding: 25px 20px;
+
+    }
+
+   
+
+    .type-filter {
+
+        padding: 8px 16px;
+
+        font-size: 0.85rem;
+
+    }
+
+   
+
+    .publication-item {
+
+        padding: 20px;
+
+    }
+
+   
+
+    .publication-meta {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 10px;
+
+    }
+
+   
+
+    .stats-section {
+
+        flex-direction: column;
+
+        gap: 15px;
+
+    }
+
+}
+
+</style>
+
+ 
+
+<!-- Hero Section -->
+
+<div class="publications-hero">
+
+    <div class="container">
+
+        <h1 class="display-4 fw-bold mb-3">📚 Publications</h1>
+
+        <p class="lead">Research contributions from NOMAD Laboratory</p>
+
+       
+
+        <div class="stats-section">
+
+            <div class="stat-item">
+
+                <div class="stat-number">{{ publications|selectattr("type", "equalto", "Published")|list|length or "8" }}</div>
+
+                <div class="stat-label">Published Papers</div>
+
+            </div>
+
+            <div class="stat-item">
+
+                <div class="stat-number">{{ publications|selectattr("type", "equalto", "Patent")|list|length or "3" }}</div>
+
+                <div class="stat-label">Patents</div>
+
+            </div>
+
+            <div class="stat-item">
+
+                <div class="stat-number">{{ publications|selectattr("type", "equalto", "Pre-print")|list|length or "2" }}</div>
+
+                <div class="stat-label">Pre-prints</div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+ 
+
+<div class="container">
+
+    <!-- Search and Filter Controls -->
+
+    <div class="publications-controls">
+
+        <input type="text" id="publicationSearch" class="search-input"
+
+               placeholder="🔍 Search by title, author, or DOI...">
+
+       
+
+        <div class="type-filters">
+
+            <button class="type-filter active" data-type="all">All Publications</button>
+
+            <button class="type-filter" data-type="published">Published Papers</button>
+
+            <button class="type-filter" data-type="patent">Patents</button>
+
+            <button class="type-filter" data-type="preprint">Pre-prints</button>
+
+        </div>
+
+    </div>
+
+ 
+
+    <!-- Publications List -->
+
+    <div class="publications-list">
+
+        <!-- Sample Publications Data -->
+
+        {% set sample_publications = [
+
+            {
+             
+                'id': 1,
+                'title': 'Tuning the switching time of BiFeO3 capacitors by electrodes conductivity',
+                'authors': 'E. J. Guo, A. Herklotz, R. Roth, M. Christl, S. Das, W. Widdra, K. Dörr', 'type': 'Published',
+                'doi': '10.1063/1.4813419',
+                'link': 'https://doi.org/10.1063/1.4813419'
+            },
+            {
+                'id': 2,
+                'title': 'Enhancement of switching speed of BiFeO3 capacitors by magnetic fields',
+                'authors': 'E. J. Guo, S. Das, A. Herklotz',
+                'type': 'Published',
+                'doi': '10.1063/1.4894758',
+                'link': 'https://doi.org/10.1063/1.4894758'
+            },
+            {
+                'id': 3,
+                'title': 'Strain induced low mechanical switching force in ultrathin PbZr0.2Ti0.8O3 films',
+                'authors': 'E. J. Guo, R. Roth, S. Das, K. Dörr',
+                'type': 'Published',
+                'doi': '10.1063/1.4889892',
+                'link': 'https://doi.org/10.1063/1.4889892'
+            },
+            {
+                'id': 4,
+                'title': 'Static and reversible elastic strain effects on magnetic order of La0.7Ca0.3MnO3/SrTiO3 superlattices',
+                'authors': 'Sujit Das, Andreas Herklotz, Er Jia Guo, Kathrin Dörr',
+                'type': 'Published',
+                'doi': '10.1063/1.4870953',
+                'link': 'https://doi.org/10.1063/1.4870953'
+            },
+            {
+                'id': 5,
+                'title': 'Strain-induced improvement of retention loss in PbZr0.2Ti0.8O3 films',
+                'authors': 'E. J. Guo, R. Roth, S. Das, A. Herklotz, K. Dörr',
+                'type': 'Published',
+                'doi': '10.1063/1.4913421',
+                'link': 'https://doi.org/10.1063/1.4913421'
+            },
+            {
+                'id': 6,
+                'title': 'Strain dependence of the antiferromagnetic interface coupling in La0.7Sr0.3MnO3/SrRuO3 superlattice',
+                'authors': 'Sujit Das, Andreas Herklotz, Eckhard Pippel, Er-Jia Guo, Diana Rata, Kathrin Dörr',
+                'type': 'Published',
+                'doi': '10.1103/PhysRevB.91.134405',
+                'link': 'https://doi.org/10.1103/PhysRevB.91.134405'
+            },
+            {
+                'id': 7,
+                'title': 'Carrier driven coupling in ferromagnetic oxide heterostructures',
+                'authors': 'Ching-Hao Chang, Angus Huang, Sujit Das, Sanjeev Kumar, R. Ganesh',
+                'type': 'Published',
+                'doi': '10.1103/PhysRevB.96.184408',
+                'link': 'https://doi.org/10.1103/PhysRevB.96.184408'
+            },
+            {
+                'id': 8,
+                'title': 'Finite-size Scaling, Exchange-Bias and Antiferromagnetic Coupling in SrRuO3/LaNiO3 / SrRuO3 Trilayers',
+                'authors': 'S. Thota, S. Ghosh, S. Nayak, D. C. Joshi, P. Pramanik, K. Roychowdhury, S. Das',
+                'type': 'Published',
+                'doi': '10.1063/1.5004130',
+                'link': 'https://doi.org/10.1063/1.5004130'
+            },
+            {
+                'id': 9,
+                'title': 'Interfacial magnetism in La0.7Sr0.3MnO3/LaNiO3 ultrathin superlattices',
+                'authors': 'Sujit Das, Sayandeep Ghosh, Prativa Pramanik, Deep Chandra Joshi, Subhash Thota',
+                'type': 'Published',
+                'doi': '10.1088/1361-6463/aacfd4',
+                'link': 'https://doi.org/10.1088/1361-6463/aacfd4'
+            },
+            {
+                'id': 10,
+                'title': 'Complex Strain Evolution of Polar and Magnetic Order and Control of Spin Orientation in Multiferroic BiFeO3 Thin Films',
+                'authors': 'Zuhuang Chen, Zhanghui Chen, Chang-Yang Kuo, Yunlong Tang, Liv R. Dedon, James D. Clarkson, Alan Farhan, Qian Li, Mengmeng Yang, Yen-Lin Huang, Sujit Das, Bhagwati Prasad, A. Tanaka, Elke Arenholz, Andreas Scholl, Ying-Hao Chu, Z. Q. Qiu, Zhiwei Hu, Liu-Hao Tjeng, Ramamoorthy Ramesh, Lin-Wang Wang, Lane W. Martin',
+                'type': 'Published',
+                'doi': '10.1038/s41467-018-06190-5',
+                'link': 'https://doi.org/10.1038/s41467-018-06190-5'
+            },
+            {
+                'id': 11,
+                'title': 'Structural and Magnetic Properties of La0.7Sr0.3MnO3/LaCoO3 Heterostructures',
+                'authors': 'S. Thota, K. Roychowdhury, V. Thakre, S. C. Ganguly, Z. H. Chen, E. J. Guo, S. Das',
+                'type': 'Published',
+                'doi': '10.1063/1.5045359',
+                'link': 'https://doi.org/10.1063/1.5045359
+                '},
+            {
+                'id': 12,
+                'title': 'Emergent topologies in oxide superlattices',
+                'authors': 'S. Das, A. Ghosh, M. R. McCarter, S.-L. Hsu, Y.-L. Tang, R. Ramesh, L. W. Martin',
+                'type': 'Published',
+                'doi': '10.1063/1.5046100',
+                'link': 'https://doi.org/10.1063/1.5046100'
+            },
+            {
+                'id': 13,
+                'title': 'Unexpected Termination Switching and Polarity Compensation in LaAlO3/SrTiO3 heterostructures',
+                'authors': 'Guneeta Singh-Bhalla, Pim B. Rossen, Gunnar K. Pálsson, Matthew Mecklenburg, Thomas Orvis, Sujit Das, Yun-Long Tang, Jaganatha S. Suresha, Di Yi, Abhigyan Dasgupta, David Doenning, Victor G. Ruiz, Ajay K. Yadav, Morgan Trassin, John T. Heron, Charles S. Fadley, Rossitza Pentcheva, Jayakanth Ravichandran, Ramamoorthy Ramesh',
+                'type': 'Published',
+                'doi': '10.1103/PhysRevMaterials.2.112001',
+                'link': 'https://doi.org/10.1103/PhysRevMaterials.2.112001'
+            },
+            {
+                'id': 14,
+                'title': 'Shear Strain-induced Anisotropic Domain Evolution in Mixed-Phase BiFeO3 Epitaxial Films',
+                'authors': 'Han Xu, Zuhuang Chen, Xiaoyi Zhang, Yongqi Dong, Bin Hong, Jiangtao Zhao, Lang Chen, Sujit Das, Chen Gao, Changgan Zeng, Haidan Wen, Zhenlin Luo',
+                'type': 'Published',
+                'doi': '10.1063/1.5080709',
+                'link': 'https://doi.org/10.1063/1.5080709'
+            },
+            {
+                'id': 15,
+                'title': 'Low-temperature Anomalous Spin Correlations and Kondo Effect in Ferromagnetic SrRuO3/LaNiO3/ La0.7Sr0.3MnO3 Trilayers',
+                'authors': 'S. Ghosh, R. G. Tanguturi, D. C. Joshi, P. Pramanik, S. Singh, R. Rawat, R. J. Choudhury, P. K. Mishra, S. Das, S. Thota',
+                'type': 'Published',
+                'doi': '10.1103/PhysRevB.99.115135',
+                'link': 'https://doi.org/10.1103/PhysRevB.99.115135'
+            },
+            {
+                'id': 16,
+                'title': 'Low-field switching of non-collinear spin textures at La0.7Sr0.3MnO3-SrRuO3 interfaces',
+                'authors': 'S. Das, A. D. Rata, I. V. Maznichenko, S. Agrestini, E. Pippel, K. Chen, E. Pellegrin, S. M. Valvidares, H. B. Vasili, J. Herrero-Martin, K. Nenkov, A. Herklotz, A. Ernst, I. Mertig, Z. Hu, K. Dörr',
+                'type': 'Published',
+                'doi': '10.1103/PhysRevB.99.024416',
+                'link': 'https://doi.org/10.1103/PhysRevB.99.024416'
+            },
+            {
+                'id': 17,
+                'title': 'Observation of Spatially Resolved Steady State Negative Capacitance',
+                'authors': 'Ajay K. Yadav, Kayla X. Nguyen, Zijian Hong, Pablo García-Fernández, Pablo Aguado-Puente, Christopher T. Nelson, Sujit Das, Bhagwati Prasad, Daewoong Kwon, Suraj Cheema, Asif I. Khan, Jorge Íñiguez, Javier Junquera, Long-Qing Chen, David A. Muller, Ramamoorthy Ramesh, Sayeef Salahuddin',
+                'type': 'Published',
+                'doi': '10.1038/s41586-018-0855-y',
+                'link': 'https://doi.org/10.1038/s41586-018-0855-y'
+            },
+            {
+                'id': 18,
+                'title': 'Optical Creation of an Oxide Supercrystal with Three-Dimensional Nanoscale Periodicity',
+                'authors': 'V. A. Stoica, N. Laanait, C. Dai, Z. Hong, Y. Yuan, Z. Zhang, S. Lei, M. R. McCarter, A. Yadav, A. R. Damodaran, S. Das, G. A. Stone, J. Karapetrova, D. A. Walko, X. Zhang, L. W. Martin, R. Ramesh, L.-Q. Chen, H. Wen, V. Gopalan, J. W. Freeland',
+                'type': 'Published',
+                'doi': '10.1038/s41563-019-0311-x',
+                'link': 'https://doi.org/10.1038/s41563-019-0311-x'
+            },
+            {
+                'id': 19,
+                'title': 'Observation of room temperature polar skyrmions',
+                'authors': 'S. Das,* Y. L. Tang,* Z. Hong,* M. A. P. Gonçalves,* M. R. McCarter, C. Klewe, K. X. Nyugen, F. Gómez-Ortiz, P. Shafer, E. Arenholz, V. A. Stoica, S.-L. Hsu, B. Wang, C. Ophus, J. F. Liu, C. T. Nelson, S. Saremi, B. Prasad, A. B. Mei, D. G. Schlom, J. Íñiguez, P. García-Fernández, D. A. Muller, L. Q. Chen, J. Junquera, L. W. Martin, R. Ramesh',
+                'type': 'Published',
+                'doi': '10.1038/s41586-019-1092-8',
+                'link': 'https://doi.org/10.1038/s41586-019-1092-8'
+            },
+            {
+                'id': 20,
+                'title': 'Mechanical-Force Induced Non-Local, Collective Ferroelastic Switching in Ferroelectric Epitaxial Thin Films',
+                'authors': 'Xiaoyan Lu, Zuhuang Chen, Ye Cao, Yunlong Tang, Ruijuan Xu, Sahar Saremi, Zhan Zhang, Yongqi Dong, Sujit Das, Hangbo Zhang, Limei Zheng, Weiming Lv, Jiangyu Li, Lang Chen, Hui Li, Wenwu Cao, Lane W. Martin',
+                'type': 'Published',
+                'doi': '10.1038/s41467-019-11825-2',
+                'link': 'https://doi.org/10.1038/s41467-019-11825-2'
+            },
+            {
+                'id': 21,
+                'title': 'Versatile and Highly Efficient Controls of Reversible Topotactic Metal-Insulator Transitions in Epitaxial Manganite Films through Proton Intercalation',
+                'authors': 'Shanquan Chen, Haiping Zhou, Xing Ye, Zuhuang Chen, Jinzhao Zhao, Sujit Das, Christoph Klewe, Lei Zhang, Eduardo Lupi, Padraic Shafer, Elke Arenholz, Dun Jin, Haoliang Huang, Yalin Lu, Xiaowen Li, Meng Wu, Shanming Ke, Hu Xu, Xierong Zeng, Chuanwei Huang, Lane Martin, Lang Chen',
+                'type': 'Published',
+                'doi': '10.1002/adfm.201907072',
+                'link': 'https://doi.org/10.1002/adfm.201907072'
+            },
+            {
+                'id': 22,
+                'title': 'Switching magnetic anisotropy of SrRuO3 by capping-layer-induced octahedral distortions',
+                'authors': 'Shan Lin, Qinghua Zhang, Manuel A. Roldan, Sujit Das, Timothy Charlton, Michael R. Fitzsimmons, Qiao Jin, Sisi Li, Zhenping Wu, Shuang Chen, Haizhong Guo, Xin Tong, Chen Ge, Meng He, Can Wang, Lin Gu, Kui-juan Jin, Er-Jia Guo',
+                'type': 'Published',
+                'doi': '10.1103/PhysRevApplied.13.034033',
+                'link': 'https://doi.org/10.1103/PhysRevApplied.13.034033'
+            },
+            {
+                'id': 23,
+                'title':
+                'Thickness-dependent magnetization of Ru exchange spring at a La0.7Sr0.3MnO3-SrRuO3 interface',
+                'authors': 'Martin Koch, Lukas Bergmann, Stefano Agrestini, Igor Maznichenko, Ingrid Mertig, Andreas Herklotz, Sujit Das, Diana A. Rata, Kathrin Dörr',
+                'type': 'Published',
+                'doi': '10.1002/pssb.201900616',
+                'link': 'https://doi.org/10.1002/pssb.201900616'
+            },
+            {
+                'id': 24,
+                'title': 'Elastic Strain control of Electronic Structure, and Magnetic Properties of [Pr1-xCaxMnO3/SrTiO3]15 Superlattices',
+                'authors': 'Ravi Kiran Dokala, Shaona Das, Deep Chandra Joshi, Sayandeep Ghosh, Zhuo Yan, Yajun Qi, Sujit Das, Subhash Thota',
+                'type': 'Published',
+                'doi': '10.1063/5.0002818',
+                'link': 'https://doi.org/10.1063/5.0002818'
+            },
+            {
+                'id': 25,
+                'title': 'Ultralow voltage manipulation of ferromagnetism',
+                'authors': 'Bhagwati Prasad, Yen-Lin Huang, Rajesh V. Chopdekar, Zuhuang Chen, James Steffes, Sujit Das, Qian Li, Mengmeng Yang, Chia-Ching Lin, Tanay Gosavi, D. Nikonov, Zi Qiang Qiu, Lane Martin, Bryan D. Huey, I. Young, Jorge Íñiguez, S. Manipatruni, R. Ramesh',
+                'type': 'Published',
+                'doi': '10.1002/adma.202001943',
+                'link': 'https://doi.org/10.1002/adma.202001943'
+            },
+            {
+                'id': 26,
+                'title': 'Temperature-dependent growth of hexagonal and monoclinic gallium sulfide films by pulsed-laser deposition',
+                'authors': 'Kazutaka Eriguchi, Carlos Biaou, Sujit Das, Kin Man Yu, Junqiao Wu, Oscar D. Dubon',
+                'type': 'Published',
+                'doi': '10.1063/5.0021938',
+                'link': 'https://doi.org/10.1063/5.0021938'
+            },
+            {
+                'id': 27,
+                'title': 'A Phase Transition Oxide/Graphene Interface for Incident-Angle-Agile, Ultrabroadband, and Deep THz Modulation',
+                'authors': 'Hongfu Zhu, Jiang Li, Lianghui Du, Wanxia Huang, Jingbo Liu, Jinhao Zhou, Yuanfu Chen, Sujit Das, Qiwu Shi, Liguo Zhu, Cangli Liu',
+                'type': 'Published',
+                'doi': '10.1002/admi.202001297',
+                'link': 'https://doi.org/10.1002/admi.202001297'
+            },
+            {
+                'id': 28,
+                'title': 'A new era in ferroelectrics',
+                'authors': 'S. Das, Z. Hong, M. McCarter, P. Shafer, Yu-Tsun Shao, D. A. Muller, L. W. Martin, R. Ramesh',
+                'type': 'Published',
+                'doi': '10.1063/5.0034914',
+                'link': 'https://doi.org/10.1063/5.0034914'
+            },
+            {
+                'id': 29,
+                'title': 'The role of epitaxial strain on the electronic and magnetic structure of La0.7Sr0.3MnO3/LaCoO3 bilayers',
+                'authors': 'S. Das, S. Ghosh, R. G. Tanguturi, R. Medwal, S. Gupta, R. K. Dokala, R. Rawat, S. Das, S. Thota',
+                'type': 'Published',
+                'doi': '10.1063/5.0071572',
+                'link': 'https://doi.org/10.1063/5.0071572'
+            },
+            {
+                'id': 30,
+                'title': 'Optical-transparent self-assembled MXene film with high efficient terahertz reflection modulation',
+                'authors': 'Tangdong Feng, Wanxia Huang, Hongfu Zhu, Xueguang Lu, Sujit Das, Qiwu Shi',
+                'type': 'Published',
+                'doi': '10.1021/acsami.0c20787',
+                'link': 'https://doi.org/10.1021/acsami.0c20787'
+            },
+            {
+                'id': 31,
+                'title': 'Epitaxial ferroelectric with metallic pyrochlore oxide electrodes',
+                'authors': 'Z. Zhang, S.-L. Hsu, V. Stoica, H. Paik, J. Wang, L. Xie, M. Kumari, S. Das, Z. Leng, E. Parsonnet, A. Qualls, M. McBriarty, R. Proksch, A. Gruverman, D. G. Schlom, L.-Q. Chen, S. Salahuddin, L. W. Martin, R. Ramesh',
+                'type': 'Published',
+                'doi': '10.1002/adma.202006089',
+                'link': 'https://doi.org/10.1002/adma.202006089'
+            },
+            {
+                'id': 32,
+                'title': 'Study of disorder in pulsed laser deposited double perovskite oxides by first-principle structure prediction',
+                'authors': 'Edoardo Fertitta, Sujit Das, Debalina Banerjee, Farbod Ebrahimi, Clément Barraud, Kai Du, He Tian, Chris J. Pickard, Cedric Weber, Ramamoorthy Ramesh, Peter Littlewood, David Dubbink',
+                'type': 'Published',
+                'doi': '10.1038/s41524-021-00561-1',
+                'link': 'https://doi.org/10.1038/s41524-021-00561-1'
+            },
+            {
+                'id': 33,
+                'title': 'Strain-induced orbital contributions to oxygen electrocatalysis in transition metal perovskites',
+                'authors': 'Abel Fernandez, Lucas Caretta, Sujit Das, Christoph Klewe, Djamila Lou, Ran Gao, Aileen Luo, Eric Parsonnet, Padraic Shafer, Lane W. Martin',
+                'type': 'Published',
+                'doi': '10.1002/aenm.202102175',
+                'link': 'https://doi.org/10.1002/aenm.202102175'
+            },
+            {
+                'id': 34,
+                'title': 'Correlating surface crystal orientation and gas kinetics in perovskite-oxide electrodes',
+                'authors': 'Ran Gao,* Abel Fernandez,* Tanmoy Chakraborty, Aileen Luo, David Pesquera, Sujit Das, Gabriel Velarde, Vincent Thoréton, John Kilner, Tatsumi Ishihara, Slavomír Nemšák, Ethan Crumlin, Elif Ertekin, Lane W. Martin',
+                'type': 'Published',
+                'doi': '10.1002/adma.202100977',
+                'link': 'https://doi.org/10.1002/adma.202100977'
+            },
+            {
+                'id': 35,
+                'title': 'Vortex Domain Walls in Ferroelectrics',
+                'authors': 'Z. Hong,* S. Das,* C. T. Nelson,* A. Yadav, Y. Wu, J. Junquera, L.-Q. Chen, L. W. Martin, R. Ramesh',
+                'type': 'Published',
+                'doi': '10.1021/acs.nanolett.1c00404',
+                'link': 'https://doi.org/10.1021/acs.nanolett.1c00404'
+            },
+            {
+                'id': 36,
+                'title': 'Electric field manipulation of spins in doped PbTiO3',
+                'authors': 'Junjie Liu, Valentin V. Laguta, Katherine Inzani, Weichuan Huang, Sujit Das, Ruchira Chatterjee, Evan Sheridan, Sinéad M. Griffin, Arzhang Ardavan, Ramamoorthy Ramesh',
+                'type': 'Published',
+                'doi': '10.1126/sciadv.abf8103',
+                'link': 'https://doi.org/10.1126/sciadv.abf8103'
+            },
+            {
+                'id': 37,
+                'title': 'Atomic scale crystal field mapping of the polar vortices in oxide superlattices',
+                'authors': 'Sandhya Susarla, Colin Ophus, Pablo Garcia Fernandez, Sujit Das, Peter Ercius, Lane W. Martin, Ramamoorthy Ramesh, Javier Junquera',
+                'type': 'Published',
+                'doi': '10.1038/s41467-021-26476-5',
+                'link': 'https://doi.org/10.1038/s41467-021-26476-5'
+            },
+            {
+                'id': 38,
+                'title': 'Subterahertz collective dynamics of polar vortices',
+                'authors': 'Qian Li,* Vladimir Stoica,* Marek Pasciak, Yi Zhu, Yakun Yuan, Tiannan Yang, Margaret R. McCarter, Sujit Das, Ajay K. Yadav, Suji Park, Cheng Dai, Hyeon Jun Lee, Youngjun Ahn, Samuel D. Marks, Takahiro Sato, Matthias C. Hoffmann, Matthieu Chollet, Michael E. Kozina, Silke Nelson, Diling Zhu, Donald A. Walko, Aaron M. Lindenberg, Paul G. Evans, Long-Qing Chen, R. Ramesh, Lane W. Martin, Venkatraman Gopalan, John W. Freeland, Jirka Hlinka, Haidan Wen',
+                'type': 'Published',
+                'doi': '10.1038/s41586-021-03342-4',
+                'link': 'https://doi.org/10.1038/s41586-021-03342-4'
+            },
+            {
+                'id': 39,
+                'title': 'Local negative permittivity and topological phase-transition in polar skyrmions',
+                'authors': 'S. Das,* Z. Hong,* V. A. Stoica,* M. A. P. Gonçalves,* Y.-T. Shao, E. Parsonnet, E. J. Marksz, S. Saremi, M. R. McCarter, A. Reynoso, C. J. Long, A. M. Hagerstrom, D. Meyers, V. Ravi, B. Prasad, H. Zhou, Z. Zhang, H. Wen, F. Gómez-Ortiz, P. García-Fernández, J. Bokor, J. Íñiguez, J. W. Freeland, N. D. Orloff, J. Junquera, L.-Q. Chen, S. Salahuddin, D. A. Muller, L. W. Martin, R. Ramesh',
+                'type': 'Published',
+                'doi': '10.1038/s41563-020-00818-y',
+                'link': 'https://doi.org/10.1038/s41563-020-00818-y'
+            },
+            {
+                'id': 40,
+                'title': 'Enhanced Piezoelectricity and Excellent Thermal Stability in Sm3+ Doped BiFeO3- PbTiO3 Ceramics',
+                'authors': 'Xinyu He, Tao Wang, Xudong Li, Sujit Das, Xingjun Liu, Zuhuang Chen',
+                'type': 'Published',
+                'doi': '10.1021/acsaelm.1c01166',
+                'link': 'https://doi.org/10.1021/acsaelm.1c01166'
+            },
+            {
+                'id': 41,
+                'title': 'Room-temperature ferromagnetism at an oxide/nitride interface',
+                'authors': 'Qiao Jin, Zhiwen Wang, Qinghua Zhang, Yonghong Yu, Shan Lin, Shengru Chen, Mingqun Qi, He Bai, Amanda Huon, Qian Li, Le Wang, Xinmao Yin, Chi Sin Tang, Andrew T. S. Wee, Fanqi Meng, Jiali Zhao, Jia-Ou Wang, Haizhong Guo, Chen Ge, Can Wang, Wensheng Yan, Tao Zhu, Lin Gu, Scott A. Chambers, Sujit Das, Timothy Charlton, Michael R. Fitzsimmons, Gang-Qin Liu, Shanmin Wang, Kui-juan Jin, Hongxin Yang, Er-Jia Guo',
+                'type': 'Published',
+                'doi': '10.1103/PhysRevLett.128.017202',
+                'link': 'https://doi.org/10.1103/PhysRevLett.128.017202'
+            },
+            {
+                'id': 42,
+                'title': 'Tunable switching behaviors and topological phase transitions of a polar vortex supercrystal',
+                'authors': 'Cheng Dai, Vladimir Alexandru Stoica, Sujit Das, Zijian Hong, Lane W. Martin, Ramamoorthy Ramesh, John W. Freeland, Haidan Wen, Venkatraman Gopalan, Long-Qing Chen',
+                'type': 'Published',
+                'doi': '10.1002/adma.202106401',
+                'link': 'https://doi.org/10.1002/adma.202106401'
+            },
+            {
+                'id': 43,
+                'title': 'Electric field control of Chirality',
+                'authors': 'Piush Behera, Molly A. May, Fernando Gómez-Ortiz, Sandhya Susarla, Sujit Das, Christopher T. Nelson, Lucas Caretta, Shang-Lin Hsu, Margaret R. McCarter, Benjamin H. Savitzky, Edward S. Barnard, Archana Raja, Zijian Hong, Pablo García-Fernandez, Stephen W. Lovesey, Gerrit van der Laan, Colin Ophus, Lane W. Martin, Javier Junquera, Markus B. Raschke, Ramamoorthy Ramesh',
+                'type': 'Published',
+                'doi': '10.1126/sciadv.abj8030',
+                'link': 'https://doi.org/10.1126/sciadv.abj8030'
+            },
+            {
+                'id': 44,
+                'title': 'Order-disorder transitions in a polar vortex lattice',
+                'authors': 'Linming Zhou, Cheng Dai, Peter Meisenheimer, Sujit Das, Yongjun Wu, Yuhui Huang, Javier Junquera, Long-Qing Chen, Ramamoorthy Ramesh, Zijian Hong',
+                'type': 'Published',
+                'doi': '10.1002/adfm.202111392',
+                'link': 'https://doi.org/10.1002/adfm.202111392'
+            },
+            {
+                'id': 45,
+                'title': 'The role of lattice dynamics in ferroelectric switching',
+                'authors': 'Qiwu Shi, Eric Parsonnet, Xiaoxing Chen, Ren-Ci Peng, Abel Fernandez, Natalya Fedorova, Alexander Qualls, Xiaoxi Huang, Xue Chang, Hongrui Zhang, David Pesquera, Sujit Das, Dmitri Nikonov, Ian Young, Long-Qing Chen, Lane Martin, Yen-Lin Huang, Jorge Íñiguez, Ramamoorthy Ramesh',
+                'type': 'Published',
+                'doi': '10.1038/s41467-022-28622-z',
+                'link': 'https://doi.org/10.1038/s41467-022-28622-z'
+            },
+            {
+                'id': 46,
+                'title': 'Local Manipulation of Polar Skyrmions and Topological Phase Transitions',
+                'authors': 'Linming Zhou, Yongjun Wu, Sujit Das, Yunlong Tang, Cheng Li, Yuhui Huang, He Tian, Long-Qing Chen, Ramamoorthy Ramesh, Zijian Hong',
+                'type': 'Published',
+                'doi': '10.1016/j.matt.2022.01.010',
+                'link': 'https://doi.org/10.1016/j.matt.2022.01.010'
+            },
+            {
+                'id': 47,
+                'title': 'VO2-metallic Hybrid Metasurfaces for Agile Terahertz Wave Modulation by Phase Transition',
+                'authors': 'Hongfu Zhu, Jiang Li, Lianghui Du, Lijun Shan, Peng Li, Xueguang Lu, Tangdong Feng, Sujit Das, Wanxia Huang, Qiwu Shi, Liguo Zhu',
+                'type': 'Published',
+                'doi': '10.1063/5.0081244',
+                'link': 'https://doi.org/10.1063/5.0081244'
+            },
+            {
+                'id': 48,
+                'title': 'Chiral structures of electric polarization vectors quantified by X-ray resonant scattering',
+                'authors': 'Kook Tae Kim,* Margaret R. McCarter,* Vladimir A. Stoica, Sujit Das, Christoph Klewe, Elizabeth P. Donoway, David M. Burn, Padraic Shafer, Fanny Rodolakis, Mauro A. P. Gonçalves, Fernando Gómez-Ortiz, Jorge Íñiguez, Pablo García-Fernández, Javier Junquera, Stephen W. Lovesey, Gerrit van der Laan, Se Young Park, John W. Freeland, Ramamoorthy Ramesh, Dong Ryeol Lee',
+                'type': 'Published',
+                'doi': '10.1038/s41467-022-29359-5',
+                'link': 'https://doi.org/10.1038/s41467-022-29359-5'
+            },
+            {
+                'id': 49,
+                'title': 'Inherent spin–polarization coupling in a magnetoelectric vortex',
+                'authors': 'Sujit Das,* Valentyn Laguta,* Katherine Inzani,* Weichuan Huang, Junjie Liu, Ruchira Chatterjee, Margaret R. McCarter, Sandhya Susarla, Arzhang Ardavan, Javier Junquera, Sinéad M. Griffin, Ramamoorthy Ramesh',
+                'type': 'Published',
+                'doi': '10.1021/acs.nanolett.2c00496',
+                'link': 'https://doi.org/10.1021/acs.nanolett.2c00496'
+            },
+            {
+                'id': 50,
+                'title': 'Erbium-Implanted Materials for Quantum Communication Applications',
+                'authors': 'Paul Stevenson, Christopher M. Phenicie, Isaiah Gray, Sebastian P. Horvath, Sacha Welinski, Austin M. Ferrenti, Alban Ferrier, Philippe Goldner, Sujit Das, Ramamoorthy Ramesh, Robert J. Cava, Nathalie P. de Leon, Jeff D. Thompson',
+                'type': 'Published',
+                'doi': '10.1103/PhysRevB.105.224116',
+                'link': 'https://doi.org/10.1103/PhysRevB.105.224116'
+            },
+            {
+                'id': 51,
+                'title': 'Theoretical understanding of polar topological phase transitions in functional oxide heterostructures: A review',
+                'authors': 'Xiangwei Guo, Linming Zhou, Basanta Roul, Yongjun Wu, Yuhui Huang, Sujit Das, Zijian Hong',
+                'type': 'Published',
+                'doi': '10.1002/smtd.202200486',
+                'link': 'https://doi.org/10.1002/smtd.202200486'
+            },
+            {
+                'id': 52,
+                'title': 'Optimization of PbTiO3 single crystals with flux and laser floating zone method',
+                'authors': 'Lucas A. Pressley, Mekhola Sinha, Hector K. Vivanco, Juan Chamorro, Sujit Das, Ramamoorthy Ramesh, Tyrel M. McQueen',
+                'type': 'Published',
+                'doi': '10.1021/acs.cgd.2c00716',
+                'link': 'https://doi.org/10.1021/acs.cgd.2c00716'
+            },
+            {
+                'id': 53,
+                'title': 'Structural Chirality of Polar Skyrmions Probed by Resonant Elastic X-ray Scattering',
+                'authors': 'Margaret R. McCarter,* Kook Tae Kim,* Vladimir A. Stoica, Sujit Das, Christoph Klewe, Elizabeth P. Donoway, David M. Burn, Padraic Shafer, Fanny Rodolakis, Mauro A. P. Gonçalves, Fernando Gómez-Ortiz, Jorge Íñiguez, Pablo García-Fernández, Javier Junquera, Stephen W. Lovesey, Gerrit van der Laan, Se Young Park, John W. Freeland, Lane W. Martin, Dong Ryeol Lee',
+                'type': 'Published',
+                'doi': '10.1103/PhysRevLett.129.247601',
+                'link': 'https://doi.org/10.1103/PhysRevLett.129.247601'
+            },
+            {
+                'id': 54,
+                'title': 'Reduced-graphene oxide decorated c-In2Se3/Si heterostructure-based broadband photodetectors with enhanced figures-of-merit',
+                'authors': 'Basanta Roul, Arun Malla Chowdhury, Malti Kumari, Kishan Lal Kumawat, Sujit Das, K. K. Nanda, S. B. Krupanidhi',
+                'type': 'Published',
+                'doi': '10.1039/D2MA00918H',
+                'link': 'https://doi.org/10.1039/D2MA00918H'
+            },
+            {
+                'id': 55,
+                'title': 'Highly flexible Ti3C2Tx MXene/ waterborne polyurethane membrane for high-efficiency terahertz modulation with low insertion loss',
+                'authors': 'Tangdong Feng, Wanxia Huang, Yiwen Hu, Hongfu Zhu, Xue Chang, Tianyu An, Xueguang Lu, Daoyuan Wang, Basanta Roul, Sujit Das, Hua Deng, K. I. Zaytsev, Li-Guo Zhu, and Qiwu Shi',
+                'type': 'Published',
+                'doi': '10.1021/acsami.2c21031',
+                'link': 'https://doi.org/10.1021/acsami.2c21031'
+            },
+            {
+                'id': 56,
+                'title': 'Topological phenomena at the oxide interfaces',
+                'authors': 'Kavya Ravindran, Jayjit Kumar Dey, Aryan Keshri, Basanta Roul, Saluru Baba Krupanidhi, Sujit Das$',
+                'type': 'Published',
+                'doi': '10.1088/2633-4356/acbcba',
+                'link': 'https://doi.org/10.1088/2633-4356/acbcba'
+            },
+            {
+                'id': 57,
+                'title': 'Emergent Chirality in a Polar Meron to Skyrmion Phase Transition',
+                'authors': 'Yu-Tsun Shao, Sujit Das, Zijian Hong, Ruijuan Xu, Swathi Chandrika, Fernando Gómez-Ortiz, Pablo García-Fernández, Long-Qing Chen, Harold Y. Hwang, Javier Junquera, Lane W. Martin, Ramamoorthy Ramesh, David A. Muller',
+                'type': 'Published',
+                'doi': '10.1038/s41467-023-36950-x',
+                'link': 'https://doi.org/10.1038/s41467-023-36950-x'
+            },
+            {
+                'id': 58,
+                'title': 'Emergent Ferroelectric Switching Behavior from Polar Vortex Lattice',
+                'authors': 'Piush Behera, Eric Parsonnet, Fernando Gómez-Ortiz, Vishantak Srikrishna, Peter Meisenheimer, Sandhya Susarla, Pravin Kavle, Lucas Caretta, Yongjun Wu, Zishen Tian, Abel Fernandez, Lane W. Martin, Sujit Das, Javier Junquera, Zijian Hong*, Ramamoorthy Ramesh*',
+                'type': 'Published',
+                'doi': '10.1002/adma.202208367',
+                'link': 'https://doi.org/10.1002/adma.202208367'
+            },
+            {
+                'id': 59,
+                'title': 'Impact of uniaxial strain on terahertz modulation characteristics in flexible epitaxial VO2 film across the phase transition',
+                'authors': 'Xue Chang, Jiang Li, Jian Mu, Chun-Hao Ma, Wanxia Huang, Hong-Fu Zhu, Qiao Liu, Liang-Hui Du, Sen-Cheng Zhong, Zhao-Hui Zhai, Sujit Das, Yen-Lin Huang, Gang-Bei Zhu, Li-Guo Zhu, Qiwu Shi',
+                'type': 'Published',
+                'doi': '10.1364/OE.488947',
+                'link': 'https://doi.org/10.1364/OE.488947'
+            },
+            {
+                'id': 60,
+                'title': 'Multiscale electric-field imaging of polarization vortex structures in PbTiO3/SrTiO3 superlattices',
+                'authors': 'Christopher Addiego, Jacob A. Zorn, Wenpei Gao, Sujit Das, Jiaqi Guo, Chengqing Qu, Liming Zhao, Lane W. Martin, Ramamoorthy Ramesh, Long-Qing Chen, Xiaoqing Pan',
+                'type': 'Published',
+                'doi': '10.1063/5.0146713',
+                'link': 'https://doi.org/10.1063/5.0146713'
+            },
+            {
+                'id': 61,
+                'title': 'Hexagonal close-packed polar-skyrmion lattice in ultrathin ferroelectric PbTiO3 films',
+                'authors': 'Shuai Yuan, Zuhuang Chen, Sergei Prokhorenko, Yousra Nahas, Laurent Bellaiche, Chenhan Liu, Bin Xu, Lang Chen, Sujit Das, Lane W. Martin',
+                'type': 'Published',
+                'doi': '10.1103/PhysRevLett.130.226801',
+                'link': 'https://doi.org/10.1103/PhysRevLett.130.226801'
+            },
+            {
+                'id': 62,
+                'title': 'Pure Chiral Polar Vortex Phase in PbTiO3/SrTiO3 Superlattices with Tunable Circular Dichroism',
+                'authors': 'Sujit Das,* Margaret R. McCarter, Fernando Gómez-Ortiz, Yun-Long Tang, Zijian Hong, Anirban Ghosh, Padraic Shafer, Pablo García-Fernández, Javier Junquera, Lane W. Martin, Ramamoorthy Ramesh',
+                'type': 'Published',
+                'doi': '10.1021/acs.nanolett.3c01744',
+                'link': 'https://doi.org/10.1021/acs.nanolett.3c01744'
+            },
+            {
+                'id': 63,
+                'title': 'The emergence of three-dimensional chiral domain walls in polar vortices',
+                'authors': 'Sandhya Susarla, Shanglin Hsu, Fernando Gómez-Ortiz, Pablo García-Fernández, Benjamin H. Savitzky, Sujit Das, Piush Behera, Javier Junquera, Peter Ercius, Ramamoorthy Ramesh, Colin Ophus',
+                'type': 'Published',
+                'doi': '10.1038/s41467-023-40009-2',
+                'link': 'https://doi.org/10.1038/s41467-023-40009-2'
+            },
+            {
+                'id': 64,
+                'title': 'Strain effects on stability of topological ferroelectric polar configurations in (PbTiO3)n/(SrTiO3)n superlattices',
+                'authors': 'Cheng Dai, Zijian Hong, Sujit Das, Yun-Long Tang, Lane W. Martin, Ramamoorthy Ramesh, Long-Qing Chen',
+                'type': 'Published',
+                'doi': '10.1063/5.0160901',
+                'link': 'https://doi.org/10.1063/5.0160901'
+            },
+            {
+                'id': 65,
+                'title': 'Tunable W5+ Absorbance in Laser Floating Zone Grown Bismuth Tungstate',
+                'authors': 'Lucas A. Pressley,* Mekhola Sinha, Maxime A. Siegler, Noah Edmiston, Shannon Bernier, Austin M. Ferrenti, Sujit Das, Ramamoorthy Ramesh, Satya Kushwaha, Tyrel M. McQueen',
+                'type': 'Published',
+                'doi': '10.1021/acs.jpcc.3c04645',
+                'link': 'https://doi.org/10.1021/acs.jpcc.3c04645'
+            },
+            {
+                'id': 66,
+                'title': 'Superior Energy Storage Performance in Antiferroelectric Epitaxial Thin Films via Structural Heterogeneity and Orientation Control',
+                'authors': 'Tianfu Zhang, Yangyang Si, Shiqing Deng, Hailin Wang, Tao Wang, Junda Shao, Yijie Li, Xudong Li, Qianxin Chen, Chenhan Liu, Gaokuo Zhong, Yan Huang, Jun Wei, Lang Chen, Sujit Das, Zuhuang Chen',
+                'type': 'Published',
+                'doi': '10.1002/adfm.202311160',
+                'link': 'https://doi.org/10.1002/adfm.202311160'
+            },
+            {
+                'id': 67,
+                'title': 'Low voltage-driven high-performance thermal switching in antiferroelectric PbZrO3 thin films',
+                'authors': 'Chenhan Liu, Yangyang Si, Hua Zhang, Chao Wu, Shiqing Deng, Yongqi Dong, Yijie Li, Meng Zhuo, Ningbo Fan, Bin Xu, Ping Lu, Lifa Zhang, Xi Lin, Xingjun Liu, Juekuan Yang, Zhenlin Luo, Sujit Das, Laurent Bellaiche, Yunfei Chen, Zuhuang Chen',
+                'type': 'Published',
+                'doi': '10.1126/science.adj9669',
+                'link': 'https://doi.org/10.1126/science.adj9669'
+            },
+            {
+                'id': 68,
+                'title': 'Antiferroelectric Oxide Thin-Films: Fundamentals, Properties, and Applications',
+                'authors': 'Yangyang Si, Tianfu Zhang, Chenhan Liu, Sujit Das,* Bin Xu, Roman G. Burkovsky,* Xian-Kui Wei,* Zuhuang Chen,',
+                'type': 'Published',
+                'doi': '10.1016/j.pmatsci.2023.101231',
+                'link': 'https://doi.org/10.1016/j.pmatsci.2023.101231'
+            },
+            {
+                'id': 69, 'title': 'VO2 film decorated with MXene interface for lower power triggered terahertz modulation',
+                'authors': 'Daoyuan Wang, Yunfeng Wang, Xue Chang, Jiang Li, Tangdong Feng, Jayjit Kumar Dey, Basanta Roul, Xueguang Lu, Lianghui Du, Zhaohui Zhai, Hongfu Zhu, Wanxia Huang, Sujit Das, Fuhai Su, Li-Guo Zhu, Qiwu Shi',
+                'type': 'Published',
+                'doi': '10.1021/acsami.3c16252',
+                'link': 'https://doi.org/10.1021/acsami.3c16252'
+            },
+            {
+                'id': 70,
+                'title': 'Enhanced polarization switching characteristics of HfO2 ultrathin films Via acceptor-donor co-doping',
+                'authors': 'Chao Zhou, Liyang Ma, Yanpeng Feng, Chang-Yang Kuo, Yu-Chieh Ku, Cheng-En Liu, Xianlong Cheng, Jingxuan Li, Yangyang Si, Haoliang Huang, Yan Huang, Hongjian Zhao, Chun-Fu Chang, Sujit Das, Shi Liu, Zuhuang Chen*',
+                'type': 'Published',
+                'doi': '10.1038/s41467-024-47194-8',
+                'link': 'https://doi.org/10.1038/s41467-024-47194-8'
+            },
+            {
+                'id': 71,
+                'title': 'Metamorphosis of topological spin structures',
+                'authors': 'Jayjit Kumar Dey, Sujit Das*',
+                'type': 'Published', 'doi': '10.1038/s41567-024-02514-z',
+                'link': 'https://doi.org/10.1038/s41567-024-02514-z'
+            },
+            {
+                'id': 72,
+                'title': 'Optical Control of Adaptive Nanoscale Domain Networks',
+                'authors': 'Marc Zajac, Tao Zhou, Tiannan Yang, Sujit Das, Yue Cao, Burak Guzelturk, Vladimir Stoica, Mathew Cherukara, John W. Freeland, Venkatraman Gopalan, Ramamoorthy Ramesh, Lane W. Martin, Long-Qing Chen, Martin Holt, Stephan Hruszkewycz, Haidan Wen',
+                'type': 'Published',
+                'doi': '10.1002/adma.202405294',
+                'link': 'https://doi.org/10.1002/adma.202405294'
+            },
+            {
+                'id': 73,
+                'title': 'Non-equilibrium pathways to emergent polar supertextures',
+                'authors': 'Vladimir A. Stoica*, Tiannan Yang*, Sujit Das*, Yue Cao, Huaiyu Wang, Yuya Kubota, Cheng Dai, Hari Padmanabhan, Yusuke Sato, Anudeep Mangu, Quynh L. Nguyen, Zhan Zhang, Disha Talreja, Marc E. Zajac, Donald A. Walko, Anthony D. DiChiara, Shigeki Owada, Kohei Miyanishi, Kenji Tamasaku, Takahiro Sato, James M. Glownia, Vincent Esposito, Silke Nelson, Matthias C. Hoffmann, Richard D. Schaller, Aaron M. Lindenberg, Lane W. Martin, Ramamoorthy Ramesh, Iwao Matsuda, Diling Zhu, Long-Q. Chen, Haidan Wen, Venkatraman Gopalan, John W. Freeland',
+                'type': 'Published',
+                'doi': '10.1038/s41563-024-01981-2',
+                'link': 'https://doi.org/10.1038/s41563-024-01981-2'
+            },
+            {
+                'id': 74,
+                'title': 'Orientational Switching of Perpendicular Magnetic Anisotropy and Near-Infrared Plasmonic States in SrRuO3 Thin Films: Implications for Spintronic Devices',
+                'authors': 'Jayjit Kumar Dey, Prasanna Das, Sourav Chowdhury, Deepak Prajapat, Daniel Perez-Salinas, Pushpendra Gupta, Garima Kaura, Basanta Roul, Smriti Bhatia, Simranjeet Kaur, Moritz Hoesch, Manuel Valvidares, Kaushik Sen, Bivas Saha, Sujit Das$',
+                'type': 'Published',
+                'doi': '10.1021/acsanm.4c04068',
+                'link': 'https://doi.org/10.1021/acsanm.4c04068'
+            },
+            {
+                'id': 75,
+                'title': 'Large Enhancement of Properties in Strained Lead-free Multiferroic Solid Solutions with Strong Deviation from Vegard's Law',
+                'authors': 'Tao Wang, Mingjie Zou, Dehe Zhang, Yu-Chieh Ku, Yawen Zheng, Shen Pan, Zhongqi Ren, Zedong Xu, Haoliang Huang, Wei Luo, Yunlong Tang, Lang Chen, Cheng-En Liu, Chun-Fu Chang, Sujit Das, Laurent Bellaiche, Yurong Yang, Xiuliang Ma, Chang-Yang Kuo, Xingjun Liu, Zuhuang Chen',
+                'type': 'Published',
+                'doi': '10.1016/j.matt.2024.09.018',
+                'link': 'https://doi.org/10.1016/j.matt.2024.09.018'
+            },
+            {
+                'id': 76,
+                'title': 'Anisotropic Ferroelectricity in Polar Vortices',
+                'authors': 'Piush Behera, Aiden M. Ross, Nirmaan Shanker, Peter Meisenheimer, Mahir Manna, Ching-Che Lin, Shang-Lin Hsu, Isaac Harris, Pravin Kavle, Sajid Husain, Shashank Ojha, Sujit Das, Archana Raja, Lane W. Martin, Sandhya Susarla, Sayeef Salahuddin, Long-Qing Chen, Ramamoorthy Ramesh',
+                'type': 'Published',
+                'doi': '10.1002/adma.202410149',
+                'link': 'https://doi.org/10.1002/adma.202410149'
+            },
+            {
+                'id': 77, 'title': 'Highly Responsive Polar Vortices in All-Ferroelectric Heterostructures',
+                'authors': 'Pravin Kavle, Aiden M. Ross, Harikrishnan KP, Peter Meisenheimer, Arvind Dasgupta, Jiyuan Yang, Ching-Che Lin, Hao Pan, Piush Behera, Eric Parsonnet, Xiaoxi Huang, Jacob A. Zorn, Yu-Tsun Shao, Sujit Das, Shi Liu, David A. Muller, Ramamoorthy Ramesh, Long-Qing Chen, Lane W. Martin',
+                'type': 'Published',
+                'doi': '10.1002/adma.202410146',
+                'link': 'https://doi.org/10.1002/adma.202410146'
+            },
+            {
+                'id': 78,
+                'title': 'Dynamics of ferroelectric flux closure array in oxide superlattices',
+                'authors': 'Mohit Tanwani, Pushpendra Gupta, Sadanand Powar, Sujit Das$',
+                'type': 'Published', 'doi': '10.1002/smll.202405688',
+                'link': 'https://doi.org/10.1002/smll.202405688'
+            },
+            {
+                'id': 79,
+                'title': 'Hidden domain boundary dynamics towards crystalline perfection',
+                'authors': 'Anudeep Mangu, Vladimir A. Stoica, Hao Zheng, Tiannan Yang, Maohua Zhang, Hugo Wang, Rui Zhu, Quynh L. Nguyen, Sanghoon Song, Sujit Das, Peter Meisenheimer, Elizabeth Donoway, Matthieu Chollet, Yanwen Sun, Joshua J. Turner, John W. Freeland, Haidan Wen, Lane W. Martin, Long-Qing Chen, Venkatraman Gopalan, Diling Zhu, Yue Cao, Aaron M. Lindenberg',
+                'type': 'Published',
+                'doi': '10.1073/pnas.2407772122',
+                'link': 'https://doi.org/10.1073/pnas.2407772122'
+            },
+            {
+                'id': 80,
+                'title': 'Large enhancement of ferroelectric properties of perovskite oxides via nitrogen incorporation',
+                'authors': 'Tao Wang, Fenghui Gong, Xue Ma, Shen Pan, Xian-Kui Wei, Changyang Kuo, Suguru Yoshida, Yu-Chieh Ku, Shuai Wang, Zhenni Yang, Sankalpa Hazra, Kelvin H. L. Zhang, Xingjun Liu, Yunlong Tang, Yin-Lian Zhu, Chun-Fu Chang, Sujit Das, Xiuliang Ma, Lang Chen, Bin Xu, Venkatraman Gopalan, Laurent Bellaiche, Lane W. Martin, Zuhuang Chen',
+                'type': 'Published',
+                'doi': '10.1126/sciadv.ads8830',
+                'link': 'https://doi.org/10.1126/sciadv.ads8830'
+            },
+            {
+                'id': 81,
+                'title': 'Unlocking Exceptional Negative Valency and Spin Reconstruction in Non-Collinear Anti-Ferromagnetic Antiperovskite Mn3NiN Film',
+                'authors': 'Aryan Keshri, Prasanna Das, Nayana Devaraj, Sourav Chowdhury, Jayjit Kumar Dey, Sunil Ojha, Pushpendra Gupta, Moritz Hoesch, Feras Afaneh, Basanta Roul, Thirumalai Venkatesan, Bivas Saha, Awadhesh Narayan, Manuel Bibes, Sujit Das$',
+                'type': 'Published',
+                'doi': '10.1002/adfm.202500655',
+                'link': 'https://doi.org/10.1002/adfm.202500655'
+            },
+            {
+                'id': 82,
+                'title': 'Ultrahigh-power-density flexible piezoelectric energy harvester based on freestanding ferroelectric oxide thin films',
+                'authors': 'Zhongqi Ren, Shiqing Deng, Junda Shao, Yangyang Si, Chao Zhou, Jingjing Luo, Tao Wang, Jinyang Li, Jingxuan Li, Haipeng Liu, XueQi, Peike Wang, Ao Yin, Lijun Wu, Suzhu Yu, Yimei Zhu, Jun Chen, Sujit Das, Jun Wei, Zuhuang Chen',
+                'type': 'Published',
+                'doi': '10.1038/s41467-025-58386-1',
+                'link': 'https://doi.org/10.1038/s41467-025-58386-1'
+            },
+            {
+                'id': 83,
+                'title': 'Ideal antiferroelectricity with large digital electrostrain in PbZrO3 epitaxial Thin Films',
+                'authors': 'Yangyang Si, Ningbo Fan, Yongqi Dong, Zhen Ye, Shiqing Deng, Yijie Li, Chao Zhou, Qibin Zeng, Lu You, Yimei Zhu, Zhenlin Luo, Sujit Das, L. Bellaiche, Bin Xu, Huajun Liu, Zuhuang Chen',
+                'type': 'Published',
+                'doi': '10.1038/s41467-025-59598-1',
+                'link': 'https://doi.org/10.1038/s41467-025-59598-1'
+            },
+            {
+                'id': 84,
+                'title': 'Orbital and Spin Reconstruction by Interface Symmetry Engineering in Oxide Superlattices',
+                'authors': 'Aryan Keshri,* Sourav Chowdhury,* Naveen Goyal, Wasim Akram, Santanu Pakhira, Peter Nagel, Stefan Schuppler, Sadanand Power, Mohit Tanwani, Pushpendra Gupta, Anju Ahlawat, Tuhin Maity, N. Ravishankar, Mortiz Hoesch, Sujit Das$',
+                'type': 'Published',
+                'doi': '10.1002/smll.202500089',
+                'link': 'https://doi.org/10.1002/smll.202500089'
+            },
+            {
+                'id': 85,
+                'title': 'Unleashing electrocatalytic oxygen evolution activity: engineering spin states in strained correlated oxides for enhanced performance',
+                'authors': 'Shanquan Chen, Fenghui Gong, Xiaowen Li, Yu-Chieh Ku, Cheng-En Liu, Yiyang Nie, Yangyang Si, Shuai Yuan, Zhenni Yang, Jingyu Lu, Huajun Qiu, Kailong Hu, Kaikai Li, Yan Huang, Chengyan Xu, Kelvin H.L. Zhang, Yunlong Tang, Lang Chen, Chun-Fu Chang, Zhiwei Hu, Sujit Das, Xiuliang Ma, Chang-Yang Kuo, Zuhuang Chen',
+                'type': 'Published',
+                'doi': '10.1021/acsnano.5cXXXXX',
+                'link': 'https://doi.org/10.1021/acsnano.5cXXXXX'
+            },
+            {
+                'id': 86,
+                'title': 'Enhancing ferroelectric stability: wide-range of adaptive control in epitaxial HfO2/ZrO2 superlattices',
+                'authors': 'Jingxuan Li, Shiqing Deng, Liyang Ma, Yangyang Si, Chao Zhou, Kefan Wang, Sizhe Huang, Jiyuan Yang, Yunlong Tang, Yu-Chieh Ku, Chang-Yang Kuo, Yijie Li, Sujit Das, Shi Liu, Zuhuang Chen',
+                'type': 'Published',
+                'doi': '10.1038/s41467-025-61758-2',
+                'link': 'https://doi.org/10.1038/s41467-025-61758-2'
+            },
+            {
+                'id': 87,
+                'title': 'Fatigue-free ferroelectricity in Hf0.5Zr0.5O2 ultrathin films via interfacial design',
+                'authors': 'Chao Zhou, Yanpeng Feng, Liyang Ma, Haoliang Huang, Yangyang Si, Hailin Wang, Sizhe Huang, Jingxuan Li, Chang-Yang Kuo, Sujit Das, Yunlong Tang, Shi Liu, Zuhuang Chen',
+                'type': 'Published',
+                'doi': '10.1038/s41467-025-63048-3',
+                'link': 'https://doi.org/10.1038/s41467-025-63048-3'
+            }
+
+            {
+
+                'id': 3,
+
+                'title': 'First-Principles Study of Domain Wall Conductivity in Ferroelectric Oxides',
+
+                'authors': 'David Wilson, Dr. Sarah Johnson, Raj Kumar',
+
+                'type': 'Published',
+
+                'doi': '10.1103/PhysRevB.108.014101',
+
+                'link': 'https://doi.org/10.1103/PhysRevB.108.014101'
+
+            }
+        ] %}
+
+ 
+
+        {% for pub in sample_publications|sort(attribute='id', reverse=True) %}
+
+        <div class="publication-item" data-type="{{ pub.type|lower }}"
+
+             data-search="{{ (pub.title + ' ' + pub.authors + ' ' + pub.doi)|lower }}">
+
+           
+
+            <div class="publication-title">{{ pub.title }}</div>
+
+            <div class="publication-authors">{{ pub.authors }}</div>
+
+           
+
+            <div class="publication-meta">
+
+                <span class="publication-type type-{{ pub.type|lower }}">{{ pub.type }}</span>
+
+                <a href="{{ pub.link }}" target="_blank" class="publication-link">
+
+                    {% if pub.type == 'Patent' %}
+
+                    {{ pub.doi }}
+
+                    {% elif pub.type == 'Pre-print' %}
+
+                    {{ pub.doi }}
+
+                    {% else %}
+
+                    DOI: {{ pub.doi }}
+
+                    {% endif %}
+
+                </a>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+ 
+
+    <!-- No Results Message -->
+
+    <div id="noResults" class="no-results" style="display: none;">
+
+        <i class="fas fa-search fa-4x mb-3 opacity-50"></i>
+
+        <h3>No publications found</h3>
+
+        <p>Try adjusting your search terms or filters</p>
+
+    </div>
+
+</div>
+
+ 
+
+<script>
+
+// Simple Search and Filter Functionality
+
+document.addEventListener('DOMContentLoaded', function() {
+
+    const searchInput = document.getElementById('publicationSearch');
+
+    const typeFilters = document.querySelectorAll('.type-filter');
+
+    const publicationItems = document.querySelectorAll('.publication-item');
+
+    const noResults = document.getElementById('noResults');
+
+ 
+
+    // Search functionality
+
+    searchInput.addEventListener('input', function() {
+
+        filterPublications();
+
+    });
+
+ 
+
+    // Filter functionality
+
+    typeFilters.forEach(filter => {
+
+        filter.addEventListener('click', function() {
+
+            typeFilters.forEach(f => f.classList.remove('active'));
+
+            this.classList.add('active');
+
+            filterPublications();
+
+        });
+
+    });
+
+ 
+
+    function filterPublications() {
+
+        const searchTerm = searchInput.value.toLowerCase();
+
+        const activeType = document.querySelector('.type-filter.active').dataset.type;
+
+        let visibleCount = 0;
+
+ 
+
+        publicationItems.forEach(item => {
+
+            const type = item.dataset.type;
+
+            const searchData = item.dataset.search;
+
+           
+
+            const matchesSearch = searchData.includes(searchTerm);
+
+            const matchesType = activeType === 'all' || type === activeType;
+
+           
+
+            if (matchesSearch && matchesType) {
+
+                item.style.display = '';
+
+                visibleCount++;
+
+            } else {
+
+                item.style.display = 'none';
+
+            }
+
+        });
+
+ 
+
+        noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+
+        document.querySelector('.publications-list').style.display = visibleCount === 0 ? 'none' : 'block';
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

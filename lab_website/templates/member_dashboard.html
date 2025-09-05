@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Member Dashboard - NOMAD Lab{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2><i class="fas fa-tachometer-alt me-2"></i>Welcome, {{ current_user.get_full_name() }}!</h2>
+                    <p class="text-muted">Member Dashboard - NOMAD Lab</p>
+                </div>
+                <div class="btn-group">
+                    <a href="{{ url_for('profile') }}" class="btn btn-primary">
+                        <i class="fas fa-user me-1"></i>Edit Profile
+                    </a>
+                    <a href="{{ url_for('change_password') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-key me-1"></i>Change Password
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- User Info Card -->
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-user me-2"></i>Your Account Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-sm-4"><strong>Username:</strong></div>
+                        <div class="col-sm-8">{{ current_user.username }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4"><strong>Email:</strong></div>
+                        <div class="col-sm-8">{{ current_user.email }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4"><strong>Role:</strong></div>
+                        <div class="col-sm-8">
+                            <span class="badge bg-{{ current_user.get_role_badge().class }}">
+                                {{ current_user.get_role_badge().text }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4"><strong>Status:</strong></div>
+                        <div class="col-sm-8">
+                            <span class="badge bg-{{ current_user.get_status_badge().class }}">
+                                {{ current_user.get_status_badge().text }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4"><strong>Affiliation:</strong></div>
+                        <div class="col-sm-8">{{ current_user.affiliation }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4"><strong>Member Since:</strong></div>
+                        <div class="col-sm-8">{{ current_user.created_at.strftime('%B %Y') }}</div>
+                    </div>
+                    {% if current_user.last_login %}
+                    <div class="row mb-3">
+                        <div class="col-sm-4"><strong>Last Login:</strong></div>
+                        <div class="col-sm-8">{{ current_user.last_login.strftime('%Y-%m-%d %I:%M %p') }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Lab Resources Quick Access -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-flask me-2"></i>Lab Resources
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <a href="#" class="list-group-item list-group-item-action">
+                            <i class="fas fa-vial me-2"></i>Chemical Inventory
+                            <span class="badge bg-primary rounded-pill float-end">{{ lab_stats.total_chemicals }}</span>
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action">
+                            <i class="fas fa-bullseye me-2"></i>PLD Targets
+                            <span class="badge bg-success rounded-pill float-end">{{ lab_stats.total_pld_targets }}</span>
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action">
+                            <i class="fas fa-crosshairs me-2"></i>Sputtering Targets
+                            <span class="badge bg-info rounded-pill float-end">{{ lab_stats.total_sputtering_targets }}</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <!-- Research Interests -->
+            {% if current_user.research_interests %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-microscope me-2"></i>Research Interests
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p>{{ current_user.research_interests }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Recent News -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-newspaper me-2"></i>Recent Lab News
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if lab_stats.recent_news %}
+                        {% for news in lab_stats.recent_news %}
+                        <div class="mb-3 p-3 border-start border-primary border-4">
+                            <h6 class="mb-1">{{ news.title }}</h6>
+                            <p class="text-muted mb-1">{{ news.description[:150] }}...</p>
+                            <small class="text-muted">{{ news.date.strftime('%B %d, %Y') }}</small>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-newspaper fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No recent news available</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-history me-2"></i>Your Recent Activity
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_activities %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Action</th>
+                                        <th>Details</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for activity in recent_activities %}
+                                    <tr>
+                                        <td>
+                                            <span class="badge bg-secondary">{{ activity.action }}</span>
+                                        </td>
+                                        <td class="text-muted small">{{ activity.details or '-' }}</td>
+                                        <td class="text-muted small">{{ activity.timestamp.strftime('%m/%d %I:%M %p') }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No recent activity</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

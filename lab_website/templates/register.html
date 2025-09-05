@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Register - NOMAD Lab{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header">
+                    <div class="text-center">
+                        <h3 class="text-muted mb-0">
+                            <i class="fas fa-user-plus me-2"></i>Create Account
+                        </h3>
+                        <p class="text-muted mt-2">Join the NOMAD Lab community</p>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Display flash messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+                    
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        
+                        <!-- Personal Information -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ form.first_name(class="form-control" + (" is-invalid" if form.first_name.errors else "")) }}
+                                    {{ form.first_name.label(class="form-label") }}
+                                    {% if form.first_name.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.first_name.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ form.last_name(class="form-control" + (" is-invalid" if form.last_name.errors else "")) }}
+                                    {{ form.last_name.label(class="form-label") }}
+                                    {% if form.last_name.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.last_name.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Username -->
+                        <div class="form-floating mb-3">
+                            {{ form.username(class="form-control" + (" is-invalid" if form.username.errors else "")) }}
+                            {{ form.username.label(class="form-label") }}
+                            {% if form.username.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.username.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Email -->
+                        <div class="form-floating mb-3">
+                            {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else "")) }}
+                            {{ form.email.label(class="form-label") }}
+                            {% if form.email.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.email.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Password Fields -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else "")) }}
+                                    {{ form.password.label(class="form-label") }}
+                                    {% if form.password.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.password.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ form.confirm_password(class="form-control" + (" is-invalid" if form.confirm_password.errors else "")) }}
+                                    {{ form.confirm_password.label(class="form-label") }}
+                                    {% if form.confirm_password.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.confirm_password.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Role -->
+                        <div class="form-floating mb-3">
+                            {{ form.role(class="form-select" + (" is-invalid" if form.role.errors else "")) }}
+                            {{ form.role.label(class="form-label") }}
+                            {% if form.role.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.role.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Affiliation -->
+                        <div class="form-floating mb-3">
+                            {{ form.affiliation(class="form-control" + (" is-invalid" if form.affiliation.errors else "")) }}
+                            {{ form.affiliation.label(class="form-label") }}
+                            {% if form.affiliation.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.affiliation.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Research Interests -->
+                        <div class="form-floating mb-3">
+                            {{ form.research_interests(class="form-control" + (" is-invalid" if form.research_interests.errors else "")) }}
+                            {{ form.research_interests.label(class="form-label") }}
+                            {% if form.research_interests.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.research_interests.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Terms and Conditions -->
+                        <div class="form-check mb-3">
+                            {{ form.terms_accepted(class="form-check-input" + (" is-invalid" if form.terms_accepted.errors else "")) }}
+                            {{ form.terms_accepted.label(class="form-check-label") }}
+                            {% if form.terms_accepted.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.terms_accepted.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Submit Button -->
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-success btn-lg") }}
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="card-footer text-center py-3">
+                    <div class="small">
+                        <span class="text-muted">Already have an account? </span>
+                        <a href="{{ url_for('login') }}" class="text-decoration-none">Sign In!</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Registration Info -->
+            <div class="card mt-3 bg-info text-white">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="fas fa-info-circle me-2"></i>Registration Process
+                    </h6>
+                    <div class="small">
+                        <p class="mb-1">1. Complete the registration form</p>
+                        <p class="mb-1">2. Wait for admin approval</p>
+                        <p class="mb-0">3. You'll be notified once your account is approved</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

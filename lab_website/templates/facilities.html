@@ -1,0 +1,1760 @@
+{% extends "base.html" %}
+
+{% block title %}Facilities - NOMAD Lab{% endblock %}
+
+{% block content %}
+<style>
+/* Modern Variables */
+:root {
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    --danger-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+    --card-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+}
+
+/* Hero Section */
+.hero-section {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 100px 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-radius: 0 0 50px 50px;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+    background-size: 50px 50px;
+    animation: moveBackground 20s linear infinite;
+}
+
+@keyframes moveBackground {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(50px, 50px); }
+}
+
+.stats-card {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    padding: 30px 20px;
+    margin: 20px 10px;
+    transition: all 0.3s ease;
+}
+
+.stats-card:hover {
+    transform: translateY(-10px);
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* Search Section */
+.search-section {
+    background: white;
+    border-radius: 25px;
+    box-shadow: var(--card-shadow);
+    padding: 30px;
+    margin: -60px auto 60px;
+    position: relative;
+    z-index: 100;
+    max-width: 800px;
+}
+
+.search-input {
+    border-radius: 50px;
+    border: 2px solid #e5e7eb;
+    padding: 15px 25px 15px 50px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    background: url('image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="%23667eea"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>') no-repeat 15px center;
+}
+
+.search-input:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    outline: none;
+}
+
+.filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.filter-btn {
+    background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+    border: none;
+    border-radius: 25px;
+    padding: 12px 24px;
+    font-weight: 600;
+    color: #475569;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.filter-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+.filter-btn.active {
+    background: var(--primary-gradient);
+    color: white;
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+}
+
+/* Flip Card Styles */
+.instrument-flip-card {
+    background-color: transparent;
+    width: 100%;
+    height: 400px;
+    perspective: 1000px;
+    margin-bottom: 30px;
+}
+
+.flip-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.8s ease;
+    transform-style: preserve-3d;
+    cursor: pointer;
+}
+
+.instrument-flip-card:hover .flip-card-inner {
+    transform: rotateY(180deg);
+}
+
+.flip-card-front, 
+.flip-card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    border-radius: 25px;
+    box-shadow: var(--card-shadow);
+    transition: all 0.3s ease;
+}
+
+.flip-card-front {
+    background: white;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.flip-card-back {
+    background: var(--primary-gradient);
+    color: white;
+    transform: rotateY(180deg);
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+/* 3D Tilt Effect */
+.tilt-card {
+    transition: transform 0.1s ease;
+    transform-style: preserve-3d;
+}
+
+.tilt-card:hover {
+    transform: perspective(1000px) rotateX(var(--rotateX)) rotateY(var(--rotateY)) scale3d(1.05, 1.05, 1.05);
+}
+
+/* Front Card Design */
+.instrument-image {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    transition: all 0.5s ease;
+    position: relative;
+}
+
+.instrument-flip-card:hover .instrument-image {
+    transform: scale(1.1);
+    filter: brightness(1.2);
+}
+
+.image-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, rgba(102, 126, 234, 0.8), rgba(118, 75, 162, 0.8));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.instrument-flip-card:hover .image-overlay {
+    opacity: 1;
+}
+
+.card-content {
+    padding: 20px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.instrument-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 8px;
+}
+
+.instrument-category {
+    display: inline-block;
+    background: var(--primary-gradient);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+/* Status Badges with Animation */
+.status-badge {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    z-index: 10;
+    backdrop-filter: blur(10px);
+}
+
+.status-operational {
+    background: var(--success-gradient);
+    color: white;
+    animation: pulse-success 2s infinite;
+}
+
+.status-maintenance {
+    background: var(--warning-gradient);
+    color: white;
+    animation: pulse-warning 2s infinite;
+}
+
+.status-faulty {
+    background: var(--danger-gradient);
+    color: white;
+    animation: pulse-danger 2s infinite;
+}
+
+@keyframes pulse-success {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(79, 172, 254, 0.7); }
+    70% { box-shadow: 0 0 0 15px rgba(79, 172, 254, 0); }
+}
+
+@keyframes pulse-warning {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(250, 112, 154, 0.7); }
+    70% { box-shadow: 0 0 0 15px rgba(250, 112, 154, 0); }
+}
+
+@keyframes pulse-danger {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 154, 158, 0.7); }
+    70% { box-shadow: 0 0 0 15px rgba(255, 154, 158, 0); }
+}
+
+/* Back Card Design */
+.back-card-content h3 {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.specs-list {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+}
+
+.specs-list li {
+    padding: 5px 0;
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.specs-list li:before {
+    content: "⚡";
+    margin-right: 8px;
+    color: #ffd700;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.action-btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-primary-modern {
+    background: white;
+    color: #667eea;
+}
+
+.btn-primary-modern:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(255, 255, 255, 0.3);
+    background: #f8f9ff;
+    color: #667eea;
+}
+
+.btn-secondary-modern {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 2px solid white;
+}
+
+.btn-secondary-modern:hover {
+    background: white;
+    color: #667eea;
+    transform: translateY(-3px);
+}
+
+/* Modal Enhancements */
+.modal-content {
+    border-radius: 25px;
+    border: none;
+    overflow: hidden;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+}
+
+.modal-header {
+    background: var(--primary-gradient);
+    color: white;
+    border: none;
+    padding: 25px 30px;
+}
+
+.modal-body {
+    padding: 30px;
+}
+
+.modal-body img {
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* Animation Classes */
+.fade-in-up {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeInUp 0.8s ease forwards;
+}
+
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.stagger-1 { animation-delay: 0.1s; }
+.stagger-2 { animation-delay: 0.2s; }
+.stagger-3 { animation-delay: 0.3s; }
+
+/* No Results Section */
+.no-results {
+    text-align: center;
+    padding: 80px 20px;
+    color: #64748b;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 60px 0;
+        border-radius: 0 0 25px 25px;
+    }
+    
+    .search-section {
+        margin: -40px 15px 40px;
+        padding: 20px;
+    }
+    
+    .filter-btn {
+        padding: 8px 16px;
+        font-size: 0.85rem;
+    }
+    
+    .instrument-flip-card {
+        height: 350px;
+    }
+    
+    .tilt-card:hover {
+        transform: none;
+    }
+}
+
+/* Loading Animation */
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid #667eea;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+</style>
+
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <h1 class="display-3 fw-bold mb-3">🔬 Laboratory Facilities</h1>
+        <p class="lead fs-4">Advanced equipment for cutting-edge materials research</p>
+        
+        <div class="row justify-content-center mt-5">
+            <div class="col-lg-8">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="stats-card">
+                            <h2 class="fw-bold mb-0">17</h2>
+                            <p class="mb-0 opacity-75">Instruments</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stats-card">
+                            <h2 class="fw-bold mb-0">17</h2>
+                            <p class="mb-0 opacity-75">Operational</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stats-card">
+                            <h2 class="fw-bold mb-0">4</h2>
+                            <p class="mb-0 opacity-75">Categories</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Search Section -->
+    <div class="search-section">
+        <input type="text" id="searchInput" class="form-control search-input w-100" 
+               placeholder="Search instruments by name or category...">
+        
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-filter="all">All Equipment</button>
+            <button class="filter-btn" data-filter="growth">Growth</button>
+            <button class="filter-btn" data-filter="characterization">Characterization</button>
+            <button class="filter-btn" data-filter="device">Device</button>
+            <button class="filter-btn" data-filter="support">Support</button>
+        </div>
+    </div>
+    <!-- Instruments Grid -->
+<div class="row" id="instrumentsGrid">
+    
+    <!-- FIRST INSTRUMENT -->
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-1" 
+         data-category="characterization" 
+         data-name="x-ray diffractometer">
+        
+        <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/xrd.jpg') }}" 
+                             class="instrument-image" 
+                             alt="X-Ray Diffractometer"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">X-Ray Diffractometer</h3>
+                        <span class="instrument-category">Characterization</span>
+                        <p class="text-muted mb-0">High-resolution Bruker D8 for structural analysis</p>
+                    </div>
+                </div>
+                
+                <!-- Back of Card -->
+                <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3>X-Ray Diffractometer</h3>
+                        
+                        <ul class="specs-list">
+                            <li>Resolution: 0.01°</li>
+                            <li>Reciprocal space mapping</li>
+                            <li>X-Ray Reflectivity</li>
+                            <li>Phi and Rocking Curve</li>
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Sadanand Powar, Aryan Keshri, Mohit Tanwani
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- SECOND INSTRUMENT -->
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-2" 
+         data-category="growth" 
+         data-name="pld system">
+        
+        <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/pld_system.jpg') }}" 
+                             class="instrument-image" 
+                             alt="PLD System"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">PLD Chamber 1A</h3>
+                        <span class="instrument-category">Growth</span>
+                        <p class="text-muted mb-0">Advanced pulsed laser deposition with RHEED </p>
+                    </div>
+                </div>
+                
+                <!-- Back of Card -->
+                <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3>PLD Chamber 1A</h3>
+                        
+                        <ul class="specs-list">
+                            <li>Temperature range: RT to 800°C</li>
+                            <li>Base pressure: 10⁻6 mbar</li>
+                            <li>Multiple target capability</li>
+                            <li>In-situ RHEED monitoring</li>
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Mohit Tanwani
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-2" 
+         data-category="growth" 
+         data-name="pld system">
+         <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/chmaber1b.jpg') }}" 
+                             class="instrument-image" 
+                             alt="PLD System"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">PLD Chamber 1B</h3>
+                        <span class="instrument-category">Growth</span>
+                        <p class="text-muted mb-0"> Pulse laser deposition Chamber 1B</p>
+                    </div>
+                </div>
+                
+                <!-- Back of Card -->
+                <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3>PLD Chamber 1B</h3>
+                        
+                        <ul class="specs-list">
+                            <li>Temperature range: RT to 800°C</li>
+                            <li>Base pressure: 10⁻6 mbar</li>
+                            <li>Multiple target capability</li>
+                            
+                            
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Garima Kaura
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-2" 
+         data-category="growth" 
+         data-name="pld system">
+         <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/chmaber1c.jpg') }}" 
+                             class="instrument-image" 
+                             alt="PLD System"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">PLD Chamber 1C</h3>
+                        <span class="instrument-category">Growth</span>
+                        <p class="text-muted mb-0"> Pulse laser deposition Chamber 1C</p>
+                    </div>
+                </div>
+                
+                <!-- Back of Card -->
+                <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3>PLD Chamber 1C</h3>
+                        
+                        <ul class="specs-list">
+                            <li>Temperature range: RT to 800°C</li>
+                            <li>Base pressure: 10⁻6 mbar</li>
+                            <li>Multiple target capability</li>
+                            
+                            
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Sadnanad Powar, Malti Kumari
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-2" 
+         data-category="growth" 
+         data-name="pld system">
+         <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/chmaber1d.jpg') }}" 
+                             class="instrument-image" 
+                             alt="PLD System"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">PLD Chamber 1D</h3>
+                        <span class="instrument-category">Growth</span>
+                        <p class="text-muted mb-0"> Pulse laser deposition Chamber 1D</p>
+                    </div>
+                </div>
+                
+                <!-- Back of Card -->
+                <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3>PLD Chamber 1D</h3>
+                        
+                        <ul class="specs-list">
+                            <li>Temperature range: RT to 800°C</li>
+                            <li>Base pressure: 10⁻6 mbar</li>
+                            <li>Multiple target capability</li>
+                            
+                            
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Sadnanad Powar
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+     
+
+
+    <!-- Third INSTRUMENT -->
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-2" 
+         data-category="growth" 
+         data-name=" Hybrid pld system">
+        
+        <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/hybridpld.jpg') }}" 
+                             class="instrument-image" 
+                             alt="Hybrid PLD System"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">Hybrid PLD System</h3>
+                        <span class="instrument-category">Growth</span>
+                        <p class="text-muted mb-0">Advanced pulsed laser deposition attach with RF and DC Sputtering </p>
+                    </div>
+                </div>
+                
+                <!-- Back of Card -->
+                <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3>Hybrid PLD System</h3>
+                        
+                        <ul class="specs-list">
+                            <li>Temperature range: RT to 800°C</li>
+                            <li>Base pressure: 10⁻7 mbar</li>
+                            <li>Multiple target capability</li>
+                            <li> Attach with RF and DC sputtering</li>
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Sadanand Powar, Chhavi Rastogi
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Fourth INSTRUMENT -->
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-2" 
+         data-category="growth" 
+         data-name=" DC and RF sputtering system">
+        
+        <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/dc_rf.jpg') }}" 
+                             class="instrument-image" 
+                             alt="DC and RF Sputtering System"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">DC and Rf Sputtering</h3>
+                        <span class="instrument-category">Growth</span>
+                        <p class="text-muted mb-0">Advance DC and RF Sputtering with PLD attach</p>
+                    </div>
+                </div>
+                
+                <!-- Back of Card -->
+                <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3>DC and Rf Sputtering</h3>
+                        
+                        <ul class="specs-list">
+                            <li>Temperature range: RT to 800°C</li>
+                            <li>Base pressure: 10⁻7 mbar</li>
+                            <li>Multiple target capability 4 in DC and 1 in Rf</li>
+                            <li> Attach with PLD system</li>
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Aryan Keshri
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-2" 
+         data-category="growth" 
+         data-name=" DC sputtering system">
+         <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/sputtering2.jpg') }}" 
+                             class="instrument-image" 
+                             alt="DC sputtering"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">DC sputtering</h3>
+                        <span class="instrument-category">Growth</span>
+                        <p class="text-muted mb-0">DC sputtering for metal deposition</p>
+                    </div>
+                </div>
+                
+                <!-- Back of Card -->
+                <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3>DC sputtering</h3>
+                        
+                        <ul class="specs-list">
+                            <li>Temperature: RT</li>
+                            <li>Base pressure: 10⁻6 mbar</li>
+                            <li>Target - Platinum, GolD, Silver</li>
+                            
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Aryan Keshri
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Fivth INSTRUMENT -->
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-2" 
+         data-category="characterization" 
+         data-name=" Hall Measurement ">
+        
+        <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/hall.jpg') }}" 
+                             class="instrument-image" 
+                             alt="hall measurement"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">Hall Measurement System</h3>
+                        <span class="instrument-category">Chacaterization</span>
+                        <p class="text-muted mb-0">Advance technique for Semiconductor </p>
+                    </div>
+                </div>
+                
+                <!-- Back of Card -->
+                <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3>Hall Measurement System </h3>
+                        
+                        <ul class="specs-list">
+                            <li>Temperature range: 80K to 350K</li>
+                            <li>Bulk Concentration</li>
+                            <li>Mobility</li>
+                            <li>Resistivity</li>
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Aryan Keshri, Sadanand Powar
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-2" 
+         data-category="characterization" 
+         data-name=" Transport Measurement ">
+
+        <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/cryo.jpg') }}" 
+                             class="instrument-image" 
+                             alt="transport measurement"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">Lab build Cryo</h3>
+                        <span class="instrument-category">Chacaterization</span>
+                        <p class="text-muted mb-0">Lab build Cryo system for transport measurement </p>
+                    </div>
+                </div>
+                
+                <!-- Back of Card -->
+                <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3>Lab build Cryo </h3>
+                        
+                        <ul class="specs-list">
+                            <li>Temperature range: 40K to 600K</li>
+                            <li>Lock-in-amplifer for Resistance measurement</li>
+                            <li>Lakeshore temperature controller</li>
+                            <li>Labview base user interface</li>
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Aryan Keshri, Sadanand Powar
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+     <!-- Fivth INSTRUMENT -->
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-2" 
+         data-category="characterization" 
+         data-name=" probestation2">
+        
+        <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/probestation1.jpg') }}" 
+                             class="instrument-image" 
+                             alt="hall measurement"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">Probe station 1</h3>
+                        <span class="instrument-category">Chacaterization</span>
+                        <p class="text-muted mb-0">Advance method for Dielectric chacaterization </p>
+                    </div>
+                </div>
+                
+                <!-- Back of Card -->
+                <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3>Probe station 1 </h3>
+                        
+                        <ul class="specs-list">
+                            <li>Temperature range: RT-500</li>
+                            <li>Integrated with impedence analyser</li>
+                            <li>Integrated with SMU</li>
+                            <li>Integrated with PE-Loop tracer</li>
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Sadanand Powar, Chhavi Rastogi
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-2" 
+         data-category="characterization" 
+         data-name=" Probe station 2 ">
+         <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/probestation2.jpg') }}" 
+                             class="instrument-image" 
+                             alt="Probe station 1"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">Probe station 2</h3>
+                        <span class="instrument-category">Chacaterization</span>
+                        <p class="text-muted mb-0">Advance characterization for neuromorphic measurement </p>
+                    </div>
+                </div>
+
+                 <!-- Back of Card -->
+                 <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3>Probe station </h3>
+                        
+                        <ul class="specs-list">
+                            <li>Temperature range: RT to 500°C</li>
+                            <li>PE Loop tracer</li>
+                            <li>impedence analyser</li>
+                            <li>SMU 2400, SMU 236</li>
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Mohit Tanwani, Neeraj
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-2" 
+         data-category="support" 
+         data-name=" laser 1 ">
+         <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/laser.jpg') }}" 
+                             class="instrument-image" 
+                             alt="laser 1"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">laser 1</h3>
+                        <span class="instrument-category">Support</span>
+                        <p class="text-muted mb-0">Laser for PLD system </p>
+                    </div>
+                </div>
+
+                 <!-- Back of Card -->
+                 <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3>Laser 1</h3>
+                        
+                        <ul class="specs-list">
+                            <li>KrF laser</li>
+                            <li>Wavelength - 248nm</li>
+                          
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Sadanand Powar, Garima Kaura
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-2" 
+         data-category="support" 
+         data-name=" laser 2 ">
+         <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/laser2.jpg') }}" 
+                             class="instrument-image" 
+                             alt="laser 2"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">laser 2</h3>
+                        <span class="instrument-category">Support</span>
+                        <p class="text-muted mb-0">Laser for  Hybrid PLD system </p>
+                    </div>
+                </div>
+
+                 <!-- Back of Card -->
+                 <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3>Laser 2</h3>
+                        
+                        <ul class="specs-list">
+                            <li>KrF laser</li>
+                            <li>Wavelength - 248nm</li>
+                          
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Chhavi Rastogi, Sadanand Powar
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-2" 
+         data-category="characterization" 
+         data-name="AFM">
+         <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/afm.jpg') }}" 
+                             class="instrument-image" 
+                             alt="AFM"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">Atomic Force Microscopy</h3>
+                        <span class="instrument-category">Chacaterization</span>
+                        <p class="text-muted mb-0"> Advance technique for Topography mrasurement  </p>
+                    </div>
+                </div>
+    
+                 <!-- Back of Card -->
+                 <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3> Atomic Force Microscopy </h3>
+                        
+                        <ul class="specs-list">
+                            <li>PFM</li>
+                            <li>SKFM</li>
+                            <li>MFM</li>
+                            <li>Tomography</li>
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Mohit Tanwani
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-2" 
+         data-category="support" 
+         data-name="clean room">
+         <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/cleanroom.jpg') }}" 
+                             class="instrument-image" 
+                             alt="Probe station 1"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">Clean Room </h3>
+                        <span class="instrument-category">Support</span>
+                        <p class="text-muted mb-0">Device Fabrication Lab  </p>
+                    </div>
+                </div>
+    
+                 <!-- Back of Card -->
+                 <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3>Clean Room </h3>
+                        
+                        <ul class="specs-list">
+                            <li>Lithography</li>
+                            <li>Wire Bonding</li>
+                            <li>Fumehood</li>
+                            <li>Spin coater</li>
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Aryan Keshri, Sadanand Powar
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-2" 
+         data-category="device" 
+         data-name="wire bonding">
+         <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/wire.jpg') }}" 
+                             class="instrument-image" 
+                             alt="Wire Bonding"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">Wire Bonding </h3>
+                        <span class="instrument-category">Device</span>
+                        <p class="text-muted mb-0"> Device Fabrication </p>
+                    </div>
+                </div>
+    
+                 <!-- Back of Card -->
+                 <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3>Wire Bonding </h3>
+                        
+                        <ul class="specs-list">
+                            <li>Aluminium Wire</li>
+                            <li>Gold Wire</li>
+                            <li>Heater range RT - 100C </li>
+                          
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Aryan Keshri
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+        
+       
+       
+ 
+    
+   
+   
+
+
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-2" 
+         data-category="support" 
+         data-name="workstation">
+         <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/workstation.jpg') }}" 
+                             class="instrument-image" 
+                             alt="Probe station 1"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">Work station </h3>
+                        <span class="instrument-category">Support</span>
+                        <p class="text-muted mb-0">Instrument for measurement  </p>
+                    </div>
+                </div>
+    
+                 <!-- Back of Card -->
+                 <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3>Work station </h3>
+                        
+                        <ul class="specs-list">
+                            <li>Agilent impedence analyser</li>
+                            <li>Radiant PE Loop tracer</li>
+                            <li>Keysight impedence analyser</li>
+                            <li>Keithley SMU 2400, SMU 236</li>
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Sadanand Powar, Mohit Tanwani, Aryan Keshri
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-2" 
+         data-category="support" 
+         data-name="furnace">
+         <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/tube.jpg') }}" 
+                             class="instrument-image" 
+                             alt="tube furnace"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">Tube Furnace </h3>
+                        <span class="instrument-category">Support</span>
+                        <p class="text-muted mb-0"> For Treatment of Substrate   </p>
+                    </div>
+                </div>
+    
+                 <!-- Back of Card -->
+                 <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3>Tube Furnace </h3>
+                        
+                        <ul class="specs-list">
+                            <li>Oxygen gas Flow</li>
+                            <li>Temperature - Rt - 1300C</li>
+                            
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Sadanand Powar
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6 mb-4 instrument-item fade-in-up stagger-2" 
+         data-category="support" 
+         data-name="furnace">
+         <div class="instrument-flip-card tilt-card">
+            <div class="flip-card-inner">
+                <!-- Front of Card -->
+                <div class="flip-card-front">
+                    <div class="status-badge status-operational">
+                        Operational
+                    </div>
+                    
+                    <div style="position: relative; height: 250px; overflow: hidden;">
+                        <img src="{{ url_for('static', filename='images/instruments/muffle.jpg') }}" 
+                             class="instrument-image" 
+                             alt="tube furnace"
+                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x250/667eea/ffffff?text=XRD+System'">
+                        <div class="image-overlay">
+                            <i class="fas fa-sync-alt me-2"></i> Hover to flip
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="instrument-title">Muffle Furnace </h3>
+                        <span class="instrument-category">Support</span>
+                        <p class="text-muted mb-0"> For Pellate formation   </p>
+                    </div>
+                </div>
+    
+                 <!-- Back of Card -->
+                 <div class="flip-card-back">
+                    <div class="back-card-content">
+                        <h3>Muffale Furnace </h3>
+                        
+                        <ul class="specs-list">
+                            
+                            <li>Temperature - Rt - 1300C</li>
+                            
+                        </ul>
+                        
+                        <div class="contact-info">
+                            <i class="fas fa-user"></i>
+                            Contact: Sadanand Powar
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+    
+
+</div>
+    <!-- ADD MORE INSTRUMENTS HERE AS NEEDED -->
+    
+</div> <!-- Close the single instrumentsGrid container -->
+    
+
+</div>
+
+        <!-- TO ADD MORE INSTRUMENTS: Copy the above div block and modify:
+             1. Update data-category and data-name
+             2. Change the image src to your photo
+             3. Update instrument title, category, description
+             4. Modify specs list
+             5. Update contact person
+             6. Update onclick parameters with new values
+        -->
+    </div>
+
+    <!-- No Results -->
+    <div id="noResults" class="no-results" style="display: none;">
+        <i class="fas fa-search fa-4x mb-3"></i>
+        <h3>No instruments found</h3>
+        <p class="text-muted">Try adjusting your search terms or filters</p>
+    </div>
+</div>
+
+<!-- Instrument Details Modal -->
+<div class="modal fade" id="instrumentModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-microscope me-2"></i>
+                    <span id="modalInstrumentName"></span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <img id="modalInstrumentImage" src="" alt="" class="img-fluid mb-3">
+                        <div class="text-center">
+                            <span id="modalInstrumentStatus" class="badge fs-6"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h4 id="modalInstrumentTitle" class="mb-3"></h4>
+                        <p id="modalInstrumentDescription" class="text-muted mb-4"></p>
+                        
+                        <h6><i class="fas fa-cogs me-2"></i>Specifications:</h6>
+                        <ul id="modalInstrumentSpecs" class="list-unstyled mb-4"></ul>
+                        
+                        <p><strong><i class="fas fa-user me-2"></i>Contact:</strong> <span id="modalInstrumentContact"></span></p>
+                        
+                        <div class="d-grid gap-2 d-md-flex">
+                            <button class="btn btn-success me-md-2" onclick="requestBooking()">
+                                <i class="fas fa-calendar-check me-1"></i>
+                                <span class="loading-text">Request Booking</span>
+                                <span class="loading-spinner" style="display: none;"></span>
+                            </button>
+                            <button class="btn btn-info" onclick="requestTraining()">
+                                <i class="fas fa-graduation-cap me-1"></i> Get Training
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Enhanced JavaScript functionality
+document.addEventListener('DOMContentLoaded', function() {
+    initializeTiltEffect();
+    initializeSearch();
+    initializeFilters();
+    initializeScrollAnimations();
+});
+
+// 3D Tilt Effect
+function initializeTiltEffect() {
+    const tiltCards = document.querySelectorAll('.tilt-card');
+    
+    tiltCards.forEach(card => {
+        card.addEventListener('mousemove', handleTiltMove);
+        card.addEventListener('mouseleave', handleTiltLeave);
+    });
+}
+
+function handleTiltMove(e) {
+    const card = e.currentTarget;
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    
+    const rotateX = (y - centerY) / 10;
+    const rotateY = (centerX - x) / 10;
+    
+    card.style.setProperty('--rotateX', rotateX + 'deg');
+    card.style.setProperty('--rotateY', rotateY + 'deg');
+}
+
+function handleTiltLeave(e) {
+    const card = e.currentTarget;
+    card.style.setProperty('--rotateX', '0deg');
+    card.style.setProperty('--rotateY', '0deg');
+}
+
+// Search functionality
+function initializeSearch() {
+    const searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('input', filterInstruments);
+}
+
+// Filter functionality
+function initializeFilters() {
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            filterInstruments();
+        });
+    });
+}
+
+function filterInstruments() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const activeFilter = document.querySelector('.filter-btn.active').dataset.filter;
+    const instruments = document.querySelectorAll('.instrument-item');
+    let visibleCount = 0;
+
+    instruments.forEach(instrument => {
+        const name = instrument.dataset.name;
+        const category = instrument.dataset.category;
+        
+        const matchesSearch = name.includes(searchTerm) || category.includes(searchTerm);
+        const matchesFilter = activeFilter === 'all' || category === activeFilter;
+        
+        if (matchesSearch && matchesFilter) {
+            instrument.style.display = '';
+            visibleCount++;
+        } else {
+            instrument.style.display = 'none';
+        }
+    });
+
+    document.getElementById('noResults').style.display = visibleCount === 0 ? 'block' : 'none';
+}
+
+// Show instrument details in modal
+function showInstrumentDetails(id, name, description, category, status, image, specs, contact) {
+    document.getElementById('modalInstrumentName').textContent = name;
+    document.getElementById('modalInstrumentTitle').textContent = name;
+    document.getElementById('modalInstrumentDescription').textContent = description;
+    document.getElementById('modalInstrumentImage').src = image;
+    document.getElementById('modalInstrumentContact').textContent = contact;
+    
+    const statusBadge = document.getElementById('modalInstrumentStatus');
+    statusBadge.textContent = status;
+    statusBadge.className = 'badge fs-6 status-' + status.toLowerCase();
+    
+    const specsList = document.getElementById('modalInstrumentSpecs');
+    specsList.innerHTML = '';
+    specs.forEach(spec => {
+        const li = document.createElement('li');
+        li.innerHTML = '<i class="fas fa-check text-success me-2"></i>' + spec;
+        li.className = 'mb-2';
+        specsList.appendChild(li);
+    });
+    
+    const modal = new bootstrap.Modal(document.getElementById('instrumentModal'));
+    modal.show();
+}
+
+// Booking functionality
+function requestBooking(instrumentId) {
+    const btn = event.target.closest('button');
+    const loadingText = btn.querySelector('.loading-text');
+    const loadingSpinner = btn.querySelector('.loading-spinner');
+    
+    if (loadingText && loadingSpinner) {
+        loadingText.style.display = 'none';
+        loadingSpinner.style.display = 'inline-block';
+        btn.disabled = true;
+        
+        setTimeout(() => {
+            loadingText.style.display = 'inline';
+            loadingSpinner.style.display = 'none';
+            btn.disabled = false;
+            alert('Booking request submitted! You will receive confirmation via email.');
+        }, 2000);
+    } else {
+        alert('Booking request submitted! You will receive confirmation via email.');
+    }
+}
+
+function requestTraining() {
+    alert('Training request submitted! Our team will contact you soon.');
+}
+
+// Scroll animations
+function initializeScrollAnimations() {
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.animationPlayState = 'running';
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.fade-in-up').forEach(item => {
+        item.style.animationPlayState = 'paused';
+        observer.observe(item);
+    });
+}
+</script>
+{% endblock %}
